@@ -211,7 +211,7 @@
                         </span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <a href="https://www.youtube.com/watch?v=xu-wqWLIhsg&feature=youtu.be" target="_blank" rel="noopener noreferrer" onclick="return openYouTubeVideo(event)" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1 cursor-pointer">
+                        <a href="https://m.youtube.com/watch?v=xu-wqWLIhsg&app=m" target="_blank" rel="noopener noreferrer" onclick="return openYouTubeVideo(event)" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1 cursor-pointer">
                             <span id="youtube-btn-text">YouTubeで開く ↗</span>
                         </a>
                     </div>
@@ -370,7 +370,7 @@
     <!-- フッター（データ管理ボタン） -->
     <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-            <div>
+            <div id="footer-law-text">
                 文部科学省『小学校学習指導要領（平成29年告示）解説 体育編』準拠
             </div>
             <div class="flex items-center gap-3">
@@ -679,18 +679,17 @@
             ['挑戦', 'ちょうせん'],
             ['完璧', 'かんぺき'],
             ['自動保存', 'じどうほぞん'],
-            ['一時保存', 'いちじほぞん'],
-            ['保存', 'ほぞん'],
-            ['準拠', 'じゅんきょ'],
-            ['完了', 'かんりょう'],
-            ['未入力', 'みにゅうりょく'],
-            ['未挑戦', 'みちょうせん'],
-            ['達成状況', 'たっせいじょうきょう'],
             ['記録', 'きろく'],
             ['情報', 'じょうほう'],
             ['獲得', 'かくとく'],
             ['称号', 'しょうごう'],
             ['完全制覇', 'かんぜんせいは'],
+            ['準拠', 'じゅんきょ'],
+            ['貼り付け', 'はりつけ'],
+            ['完了', 'かんりょう'],
+            ['未入力', 'みにゅうりょく'],
+            ['未挑戦', 'みちょうせん'],
+            ['新規', 'しんき'],
             ['姿勢', 'しせい'],
             ['着地', 'ちゃくち'],
             ['反動', 'はんどう'],
@@ -1036,6 +1035,18 @@
             }
         });
 
+        // Escキーで開いているモーダルを閉じる
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                ['export-modal', 'help-modal', 'reset-modal'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) {
+                        closeModal(id);
+                    }
+                });
+            }
+        });
+
         // 1番〜40番のプルダウン選択肢を生成
         function initNumberDropdown() {
             const numSelect = document.getElementById('user-number');
@@ -1080,10 +1091,10 @@
             }
         }
 
-        // YouTubeのお手本動画をブラウザの新しいタブで開く
+        // YouTubeのお手本動画をアプリではなくブラウザの新しいタブで開く
         function openYouTubeVideo(event) {
             playSound('click');
-            const browserUrl = 'https://www.youtube.com/watch?v=xu-wqWLIhsg&feature=youtu.be';
+            const browserUrl = 'https://m.youtube.com/watch?v=xu-wqWLIhsg&app=m';
             try {
                 const win = window.open(browserUrl, '_blank', 'noopener,noreferrer');
                 if (win) {
@@ -1165,6 +1176,7 @@
             setText('help-modal-title', 'あそびかた');
             setText('reset-modal-title', '記録をリセットしますか？');
             setText('coach-title', '体育の先生からのメッセージ');
+            setText('footer-law-text', '文部科学省『小学校学習指導要領（平成29年告示）解説 体育編』準拠');
 
             const coachMsgEl = document.getElementById('coach-message');
             if (coachMsgEl && coachMsgEl.dataset.custom !== '1') {
@@ -1191,7 +1203,14 @@
                 const savedProgress = localStorage.getItem('tetsubo_adventure_v3_progress');
                 if (savedProgress) {
                     const parsed = JSON.parse(savedProgress);
-                    if (parsed && typeof parsed === 'object') progressData = parsed;
+                    if (parsed && typeof parsed === 'object') {
+                        const sanitized = {};
+                        Object.keys(parsed).forEach(k => {
+                            const v = Number(parsed[k]);
+                            if ([0, 1, 2, 3].includes(v)) sanitized[k] = v;
+                        });
+                        progressData = sanitized;
+                    }
                 } else {
                     const oldProgress = localStorage.getItem('tetsubo_adventure_v2');
                     if (oldProgress) progressData = JSON.parse(oldProgress);
@@ -1199,7 +1218,14 @@
 
                 const savedProfile = localStorage.getItem('tetsubo_adventure_v3_profile');
                 if (savedProfile) {
-                    userProfile = { ...userProfile, ...JSON.parse(savedProfile) };
+                    const p = JSON.parse(savedProfile);
+                    if (p && typeof p === 'object') {
+                        if (['1', '2', '3', '4', '5', '6'].includes(String(p.grade))) userProfile.grade = String(p.grade);
+                        if (['1', '2', '3', '4', '5'].includes(String(p.classNum))) userProfile.classNum = String(p.classNum);
+                        const numVal = Number(p.number);
+                        if (numVal >= 1 && numVal <= 40) userProfile.number = String(numVal);
+                        if (typeof p.name === 'string') userProfile.name = p.name;
+                    }
                 }
 
                 const savedState = localStorage.getItem('tetsubo_adventure_v3_state');
