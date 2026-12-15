@@ -1,536 +1,1829 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学習デジタルライブラリ - Googleサイト プレビュー</title>
-  <!-- Tailwind CSS の読み込み -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts (BIZ UDPGothic & Inter) の読み込み：児童にも読みやすいユニバーサルデザインフォント -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-  <!-- FontAwesome (アイコン表示用) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <style>
-    body {
-      font-family: 'BIZ UDPGothic', 'Inter', sans-serif;
-      background-color: #F8FAFC;
-      background-image: 
-        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.08) 0%, transparent 55%),
-        linear-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
-      background-size: 100% 100%, 32px 32px, 32px 32px;
-      color: #0F172A;
-    }
-    /* ヘッダーのデジタル・サイバーグリッド背景 */
-    .header-pattern {
-      background: linear-gradient(135deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%);
-      background-image: 
-        linear-gradient(135deg, rgba(3, 105, 161, 0.92) 0%, rgba(14, 165, 233, 0.88) 100%),
-        linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-      background-size: 100% 100%, 20px 20px, 20px 20px;
-      box-shadow: 0 4px 20px rgba(2, 132, 199, 0.18);
-    }
-    /* ホワイト・デジタルカード */
-    .tool-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border: 1px solid #E2E8F0;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-    }
-    .tool-card:hover {
-      transform: translateY(-3px);
-      background: #FFFFFF;
-      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14), 0 0 0 1px rgba(14, 165, 233, 0.3);
-      border-color: #0EA5E9;
-    }
-    .tool-card:active {
-      transform: translateY(0);
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>てつぼうアドベンチャー！〜小学校学習指導要領 鉄棒チャレンジ〜</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: M PLUS Rounded 1c (小学生にも読みやすい丸ゴシック) & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js (効果音生成用) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti (お祝いエフェクト用) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"M PLUS Rounded 1c"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        school: {
+                            sky: '#E0F2FE',
+                            blue: '#0284C7',
+                            green: '#16A34A',
+                            yellow: '#FACC15',
+                            orange: '#F97316',
+                            board: '#1E3A2F', // 黒板風ダークグリーン
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* iPad・Chromebook等で名前入力欄の選択・貼り付けが正常に機能するよう明示 */
+        input, textarea, select {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        /* 冒険マップのパスアニメーション */
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -20;
+            }
+        }
+        .map-path-active {
+            stroke-dasharray: 6, 4;
+            animation: dash 1s linear infinite;
+        }
+
+        /* キャラクターの浮遊アニメーション */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2s ease-in-out infinite;
+        }
+
+        /* 達成スタンプのポップアニメーション */
+        @keyframes stamp-pop {
+            0% { transform: scale(2.5) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(0.9) rotate(5deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .stamp-animate {
+            animation: stamp-pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E0F2FE;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7DD3FC;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38BDF8;
+        }
+    </style>
 </head>
-<body class="antialiased selection:bg-sky-500 selection:text-white">
+<body class="text-slate-800 min-h-screen flex flex-col">
 
-  <!-- 上部ナビゲーションバー（Googleサイト・ホワイトデジタルヘッダー再現） -->
-  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3 shadow-sm">
-    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <!-- サイトロゴ -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25">
-          <i class="fa-solid fa-microchip text-lg"></i>
-        </div>
-        <div>
-          <span class="text-xs text-sky-600 font-bold tracking-wider block leading-none mb-0.5">ICTポータル</span>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-wider">学習デジタルライブラリ</h1>
-        </div>
-      </div>
-
-      <!-- ページ切り替え＆ガイドボタン -->
-      <div class="flex items-center gap-2 sm:gap-3 text-sm">
-        <div class="hidden lg:flex items-center gap-1 bg-slate-100 border border-slate-200 p-1 rounded-lg">
-          <button onclick="switchPage('home')" id="nav-home" class="page-tab px-3 py-1.5 rounded-md font-bold bg-sky-600 text-white shadow-sm transition">ホーム</button>
-          <button onclick="switchPage('kokugo')" id="nav-kokugo" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">国語</button>
-          <button onclick="switchPage('sansu')" id="nav-sansu" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">算数</button>
-          <button onclick="switchPage('rika')" id="nav-rika" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">理科</button>
-          <button onclick="switchPage('shakai')" id="nav-shakai" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">社会</button>
-          <button onclick="switchPage('taiiku')" id="nav-taiiku" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">体育</button>
-          <button onclick="switchPage('other')" id="nav-other" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">他教科・共通</button>
-        </div>
-
-        <!-- 教員向け：Googleサイト作成ガイド表示ボタン -->
-        <button onclick="toggleGuideModal()" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition text-xs sm:text-sm cursor-pointer">
-          <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i>
-          <span>Googleサイト再現ガイド</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- モバイル・タブレット用 教科ページ切り替えバー -->
-    <div class="flex lg:hidden items-center gap-1.5 mt-3 overflow-x-auto pb-1">
-      <button onclick="switchPage('home')" id="mob-home" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white">ホーム</button>
-      <button onclick="switchPage('kokugo')" id="mob-kokugo" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">国語</button>
-      <button onclick="switchPage('sansu')" id="mob-sansu" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">算数</button>
-      <button onclick="switchPage('rika')" id="mob-rika" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">理科</button>
-      <button onclick="switchPage('shakai')" id="mob-shakai" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">社会</button>
-      <button onclick="switchPage('taiiku')" id="mob-taiiku" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">体育</button>
-      <button onclick="switchPage('other')" id="mob-other" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">他教科・共通</button>
-    </div>
-  </nav>
-
-  <!-- コンパクト・デジタルヘッダー -->
-  <header class="header-pattern text-white py-7 sm:py-9 px-4 sm:px-8 border-b-4 border-sky-300 relative overflow-hidden">
-    <div class="max-w-5xl mx-auto relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-white/15 border border-white/30 text-white text-xs font-bold tracking-widest mb-2">
-          <span class="w-2 h-2 rounded-full bg-cyan-300 animate-pulse"></span>
-          <span>DIGITAL LEARNING PORTAL</span>
-        </div>
-        <h2 id="pageTitle" class="text-2xl sm:text-3xl font-bold tracking-wider text-white drop-shadow-sm">学習デジタルライブラリ</h2>
-        <p id="pageSubtitle" class="text-sky-100 text-sm sm:text-base mt-1 tracking-wide">使用アプリ・教科選択</p>
-      </div>
-      <div class="hidden sm:flex items-center gap-3 text-white text-xs font-mono border border-white/25 bg-sky-950/25 backdrop-blur-sm px-4 py-2.5 rounded-xl">
-        <i class="fa-solid fa-network-wired text-cyan-200 text-lg"></i>
-        <div>
-          <div class="font-bold">ICT学習環境</div>
-          <div class="text-sky-100">全学年共通・即時起動</div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- メインコンテンツエリア -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-9">
-
-    <!-- ホーム画面専用：教科一覧カード -->
-    <section id="subjectLinksSection">
-      <div class="flex items-center gap-2.5 mb-4">
-        <span class="w-1.5 h-6 bg-sky-500 rounded-full"></span>
-        <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-wider">教科一覧</h3>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
-        <button onclick="switchPage('kokugo')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-lg"><i class="fa-solid fa-book"></i></div>
-          <span class="font-bold text-slate-800 tracking-wider">国語</span>
-        </button>
-        <button onclick="switchPage('sansu')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-lg"><i class="fa-solid fa-calculator"></i></div>
-          <span class="font-bold text-slate-800 tracking-wider">算数</span>
-        </button>
-        <button onclick="switchPage('rika')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-flask"></i></div>
-          <span class="font-bold text-slate-800 tracking-wider">理科</span>
-        </button>
-        <button onclick="switchPage('shakai')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-earth-asia"></i></div>
-          <span class="font-bold text-slate-800 tracking-wider">社会</span>
-        </button>
-        <button onclick="switchPage('taiiku')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center text-lg"><i class="fa-solid fa-person-running"></i></div>
-          <span class="font-bold text-slate-800 tracking-wider">体育</span>
-        </button>
-        <button onclick="switchPage('other')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
-          <div class="w-11 h-11 rounded-xl bg-purple-50 border border-purple-200 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-shapes"></i></div>
-          <span class="font-bold text-slate-800 tracking-wider">他教科・共通</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 体育ページ専用：領域別サブページ一覧（器械運動・陸上運動・ボール運動） -->
-    <section id="taiikuSubSection" class="hidden">
-      <div class="flex items-center justify-between gap-2.5 mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-1.5 h-6 bg-orange-500 rounded-full"></span>
-          <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-wider">体育領域別ページ</h3>
-        </div>
-        <button onclick="switchPage('taiiku')" id="backToTaiikuBtn" class="hidden inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>体育共通ツール</span>
-        </button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <button onclick="switchPage('taiiku_karada')" id="sub-taiiku_karada" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
-          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-heart-pulse"></i></div>
-          <div>
-            <span class="font-bold text-slate-800 tracking-wider block">体つくり運動</span>
-            <span class="text-xs text-slate-500">体ほぐし・多様な動き</span>
-          </div>
-        </button>
-        <button onclick="switchPage('taiiku_kikai')" id="sub-taiiku_kikai" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
-          <div class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-medal"></i></div>
-          <div>
-            <span class="font-bold text-slate-800 tracking-wider block">器械運動</span>
-            <span class="text-xs text-slate-500">マット・跳箱・鉄棒</span>
-          </div>
-        </button>
-        <button onclick="switchPage('taiiku_rikujo')" id="sub-taiiku_rikujo" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-stopwatch"></i></div>
-          <div>
-            <span class="font-bold text-slate-800 tracking-wider block">陸上運動</span>
-            <span class="text-xs text-slate-500">走運動・跳躍運動</span>
-          </div>
-        </button>
-        <button onclick="switchPage('taiiku_ball')" id="sub-taiiku_ball" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
-          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-basketball"></i></div>
-          <div>
-            <span class="font-bold text-slate-800 tracking-wider block">ボール運動</span>
-            <span class="text-xs text-slate-500">ゴール・ネット・ベースボール型</span>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- ツール一覧エリア（各ページ共通グリッド） -->
-    <section>
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2.5">
-          <span class="w-1.5 h-6 bg-sky-600 rounded-full"></span>
-          <h3 id="gridHeading" class="text-lg sm:text-xl font-bold text-slate-800 tracking-wider">基本 Googleアプリ</h3>
-        </div>
-        <span class="text-xs text-sky-700 font-bold border border-sky-200 bg-sky-50 px-2.5 py-1 rounded-md">選択起動</span>
-      </div>
-
-      <!-- 4列グリッド -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="toolGrid">
-        <!-- JS描画 -->
-      </div>
-    </section>
-
-  </main>
-
-  <!-- フッター -->
-  <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4 text-center text-xs text-slate-500">
-    <p class="font-bold text-slate-700 tracking-wider">学習デジタルライブラリ</p>
-  </footer>
-
-  <!-- クリック時トースト通知 -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 border border-sky-400/50 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm max-w-sm">
-    <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center shrink-0">
-      <i class="fa-solid fa-up-right-from-square"></i>
-    </div>
-    <div>
-      <p id="toastTitle" class="font-bold text-sky-300">アプリ起動</p>
-      <p id="toastDesc" class="text-xs text-slate-300">設定URL遷移</p>
-    </div>
-  </div>
-
-  <!-- 教員向け：Googleサイト再現ガイド モーダル -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white text-slate-800 rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200">
-      <div class="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold">
-            <i class="fa-solid fa-screwdriver-wrench"></i>
-          </span>
-          <h3 class="text-lg font-bold text-slate-900">Googleサイト ホワイトデジタル設定手順</h3>
-        </div>
-        <button onclick="toggleGuideModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="p-6 space-y-6 text-sm text-slate-700 leading-relaxed">
-        <!-- ステップ1 -->
-        <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-200">
-          <h4 class="font-bold text-sky-900 text-base mb-2">1. テーマ・カラーコード設定</h4>
-          <p class="mb-2">右メニュー<strong>「テーマ」</strong>内<strong>「ビジョン」</strong>選択後、下記カラーコード入力。</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
-            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
-              <span class="w-6 h-6 rounded bg-[#0284C7] shrink-0"></span>
-              <div>
-                <div class="text-xs text-slate-500">メイン色</div>
-                <code class="font-bold text-xs text-sky-700 select-all">#0284C7</code>
-              </div>
+    <!-- ヘッダー（学校教材風・ステータスバー） -->
+    <header class="bg-white border-b-4 border-sky-500 shadow-sm sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- タイトル＆ロゴ -->
+            <div class="flex items-center gap-3">
+                <div class="bg-sky-500 text-white p-2 rounded-xl shadow-inner flex items-center justify-center">
+                    <!-- 鉄棒アイコン SVG -->
+                    <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                        <line x1="6" y1="32" x2="6" y2="8" />
+                        <line x1="30" y1="32" x2="30" y2="8" />
+                        <line x1="3" y1="10" x2="33" y2="10" stroke="#FACC15" stroke-width="3.5" />
+                        <circle cx="18" cy="15" r="2.5" fill="currentColor" stroke="none" />
+                        <path d="M14 10 L16 18 L20 18 L22 10" stroke-width="2.2" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-extrabold text-sky-900 tracking-tight">てつぼうアドベンチャー！</h1>
+                    <p class="text-xs text-slate-500 font-medium" id="header-subtitle">小学校学習指導要領 準拠 チャレンジマップ</p>
+                </div>
             </div>
-            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
-              <span class="w-6 h-6 rounded bg-[#0EA5E9] shrink-0"></span>
-              <div>
-                <div class="text-xs text-slate-500">アクセント色</div>
-                <code class="font-bold text-xs text-sky-700 select-all">#0EA5E9</code>
-              </div>
+
+            <!-- プレイヤー進捗・スター数・サウンド切替 -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- 称号バッジ -->
+                <div class="hidden md:flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-full">
+                    <span class="text-lg" id="rank-icon">🌱</span>
+                    <span class="text-xs font-bold text-amber-800" id="rank-title">てつぼうみならい</span>
+                </div>
+
+                <!-- 獲得スター（ポイント） -->
+                <div class="flex items-center gap-2 bg-sky-50 border-2 border-sky-200 px-3.5 py-1.5 rounded-full shadow-inner">
+                    <span class="text-xl">⭐</span>
+                    <div class="leading-none">
+                        <span class="text-lg sm:text-xl font-extrabold text-sky-700" id="total-stars">0</span>
+                        <span class="text-xs font-bold text-slate-500">/ <span id="max-stars">0</span></span>
+                    </div>
+                </div>
+
+                <!-- 音 ON/OFF ボタン -->
+                <button id="sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:scale-95 border border-slate-300" title="効果音の切り替え">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+
+                <!-- リセット/ヘルプボタン -->
+                <button onclick="openModal('help-modal')" id="help-btn" class="p-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold text-sm transition active:scale-95 border border-sky-300">
+                    ？あそびかた
+                </button>
             </div>
-            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
-              <span class="w-6 h-6 rounded bg-[#F8FAFC] border border-slate-300 shrink-0"></span>
-              <div>
-                <div class="text-xs text-slate-500">ベース背景色</div>
-                <code class="font-bold text-xs text-sky-700 select-all">#F8FAFC</code>
-              </div>
+        </div>
+
+        <!-- 児童プロフィール入力バー（学年・クラス・番号・名前 ＋ スプレッドシート出力） -->
+        <div class="bg-amber-50/90 border-t border-amber-200">
+            <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 flex-1">
+                    <span class="text-xs font-extrabold text-amber-900 bg-amber-200/80 px-2.5 py-1 rounded-lg flex items-center gap-1" id="profile-label">
+                        <span>📛</span> じぶんのきろく
+                    </span>
+
+                    <!-- 学年選択 (1年〜6年) -->
+                    <select id="user-grade" onchange="handleProfileChange()" class="bg-white border-2 border-amber-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500 cursor-pointer">
+                        <option value="1">1年</option>
+                        <option value="2">2年</option>
+                        <option value="3">3年</option>
+                        <option value="4">4年</option>
+                        <option value="5">5年</option>
+                        <option value="6">6年</option>
+                    </select>
+
+                    <!-- クラス選択 (1組〜5組) -->
+                    <select id="user-class" onchange="handleProfileChange()" class="bg-white border-2 border-amber-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500 cursor-pointer">
+                        <option value="1" id="opt-class-1">1くみ</option>
+                        <option value="2" id="opt-class-2">2くみ</option>
+                        <option value="3" id="opt-class-3">3くみ</option>
+                        <option value="4" id="opt-class-4">4くみ</option>
+                        <option value="5" id="opt-class-5">5くみ</option>
+                    </select>
+
+                    <!-- 番号選択 (1番〜40番) -->
+                    <select id="user-number" onchange="handleProfileChange()" class="bg-white border-2 border-amber-300 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-sky-500 cursor-pointer">
+                        <!-- JSで1ばん〜40ばんを生成 -->
+                    </select>
+
+                    <!-- 名前入力（自由記述） -->
+                    <input type="text" id="user-name" oninput="handleProfileChange()" placeholder="なまえをかいてね" class="bg-white border-2 border-amber-300 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-800 placeholder-slate-400 focus:outline-none focus:border-sky-500 w-36 sm:w-48">
+
+                    <!-- 自動保存ステータス表示 -->
+                    <span id="save-status" class="text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full flex items-center gap-1">
+                        💾 じどうほぞんずみ
+                    </span>
+                </div>
+
+                <!-- Googleスプレッドシート記録＆ダウンロードボタン -->
+                <button onclick="openExportModal()" id="export-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1.5 shrink-0">
+                    <span>📊</span>
+                    <span id="export-btn-text">スプレッドシートにきろく・保存</span>
+                </button>
             </div>
-          </div>
         </div>
 
-        <!-- ステップ2 -->
-        <div>
-          <h4 class="font-bold text-slate-900 text-base mb-1.5">2. ヘッダー・背景設定</h4>
-          <ul class="list-disc list-inside space-y-1 text-slate-700">
-            <li>ヘッダー種類：<strong>「バナー」</strong>選択、背景画像にシアン系デジタルグリッド画像配置。</li>
-            <li>セクション背景：<strong>「標準（白背景）」</strong>選択、清潔感・視認性確保。</li>
-          </ul>
+        <!-- お手本動画セクション（自分の情報の下に配置） -->
+        <div class="bg-rose-50/90 border-t border-rose-200">
+            <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold text-rose-900 bg-rose-200/80 px-2.5 py-1 rounded-lg flex items-center gap-1" id="video-section-label">
+                            <span>🎬</span> お手本動画
+                        </span>
+                        <span class="text-xs font-bold text-rose-800" id="video-section-desc">
+                            技のポイントを動画でたしかめよう！
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <a href="https://www.youtube.com/watch?v=xu-wqWLIhsg&feature=youtu.be" target="_blank" rel="noopener noreferrer" onclick="return openYouTubeVideo(event)" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-sm transition active:scale-95 flex items-center gap-1 cursor-pointer">
+                            <span id="youtube-btn-text">YouTubeで開く ↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- ステップ3 -->
-        <div>
-          <h4 class="font-bold text-slate-900 text-base mb-1.5">3. 教科ページ構成・追加運用法</h4>
-          <ul class="list-disc list-inside space-y-1.5 text-slate-700">
-            <li>右メニュー<strong>「ページ」</strong>内「国語」「算数」「理科」「社会」「体育」「他教科・共通」作成。</li>
-            <li>新規ツール追加時：既存カード<strong>「複製」</strong>、名称・URL変更完了。</li>
-          </ul>
+        <!-- 学年（コース）選択タブ -->
+        <div class="bg-sky-50 border-t border-sky-100">
+            <div class="max-w-6xl mx-auto px-2 sm:px-4 py-2 flex justify-center gap-1.5 sm:gap-3 overflow-x-auto">
+                <button onclick="selectCourse('low')" id="tab-low" class="course-tab flex-1 min-w-[125px] max-w-[220px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border-2 shadow-sm">
+                    <span class="text-base sm:text-lg">🌱</span>
+                    <span id="tab-low-text">1・2年生コース</span>
+                </button>
+                <button onclick="selectCourse('mid')" id="tab-mid" class="course-tab flex-1 min-w-[125px] max-w-[220px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border-2 shadow-sm">
+                    <span class="text-base sm:text-lg">⛰️</span>
+                    <span id="tab-mid-text">3・4年生コース</span>
+                </button>
+                <button onclick="selectCourse('high')" id="tab-high" class="course-tab flex-1 min-w-[125px] max-w-[220px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border-2 shadow-sm">
+                    <span class="text-base sm:text-lg">🏰</span>
+                    <span id="tab-high-text">5・6年生コース</span>
+                </button>
+                <button onclick="selectCourse('extra')" id="tab-extra" class="course-tab flex-1 min-w-[135px] max-w-[230px] py-2 px-2.5 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 border-2 shadow-sm">
+                    <span class="text-base sm:text-lg">🔥</span>
+                    <span id="tab-extra-text">エクストラコース</span>
+                </button>
+            </div>
         </div>
-      </div>
+    </header>
 
-      <div class="border-t border-slate-200 px-6 py-4 bg-slate-50 flex justify-end">
-        <button onclick="toggleGuideModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2 rounded-xl transition">
-          確認完了
-        </button>
-      </div>
+    <!-- メインコンテンツ（冒険マップ ＋ 技チェックリスト） -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- 左カラム：冒険マップエリア (5カラム分) -->
+        <section class="lg:col-span-5 bg-white rounded-3xl border-4 border-emerald-500 shadow-lg overflow-hidden flex flex-col">
+            <!-- マップヘッダー -->
+            <div class="bg-emerald-500 text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🗺️</span>
+                    <h2 class="font-extrabold text-base sm:text-lg" id="map-course-name">1・2年生：はじまりの草原</h2>
+                </div>
+                <span class="bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-bold" id="course-progress-text">0% クリア</span>
+            </div>
+
+            <!-- 進捗プログレスバー -->
+            <div class="w-full bg-emerald-100 h-3">
+                <div id="course-progress-bar" class="bg-amber-400 h-3 transition-all duration-500 rounded-r-full" style="width: 0%"></div>
+            </div>
+
+            <!-- インタラクティブ冒険マップ SVGキャンバス -->
+            <div class="relative bg-gradient-to-b from-sky-100 via-emerald-50 to-amber-50 p-4 flex flex-col items-center justify-center min-h-[380px] sm:min-h-[440px]">
+                <!-- 背景の装飾（雲・山・旗） -->
+                <div class="absolute top-4 left-5 text-3xl opacity-60 pointer-events-none">☁️</div>
+                <div class="absolute top-10 right-6 text-2xl opacity-50 pointer-events-none">☁️</div>
+                <div class="absolute bottom-3 left-4 text-2xl opacity-70 pointer-events-none">🌲🌳</div>
+                <div class="absolute bottom-3 right-4 text-2xl opacity-70 pointer-events-none">🏫</div>
+
+                <!-- 動的生成されるステージマップ -->
+                <div id="adventure-map-container" class="w-full max-w-[360px] relative z-10">
+                    <!-- JSでステージノードと道を描画 -->
+                </div>
+
+                <!-- マップ下のメッセージボックス（黒板風） -->
+                <div class="mt-4 w-full bg-school-board text-white rounded-2xl p-3.5 border-4 border-amber-700 shadow-md relative">
+                    <div class="flex items-start gap-3">
+                        <div class="text-3xl animate-bounce-slow" id="coach-avatar">🤸</div>
+                        <div class="flex-1">
+                            <p class="text-xs text-amber-300 font-bold mb-0.5" id="coach-title">体育の先生からのメッセージ</p>
+                            <p class="text-sm font-medium leading-relaxed" id="coach-message">
+                                ステージをえらんで、わざにチャレンジしよう！できたらボタンをおしてね！
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右カラム：選択中ステージの技チェックリスト (7カラム分) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <!-- ステージ情報カード -->
+            <div class="bg-white rounded-3xl border-4 border-sky-400 p-4 sm:p-5 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-slate-100">
+                    <div>
+                        <span class="inline-block bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1 rounded-full mb-1" id="stage-badge">
+                            ステージ 1
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800" id="stage-title">
+                            支持しての揺れや上がり下り
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="stage-desc">
+                            鉄棒にしっかりつかまって、体を支える感覚を身につけよう！
+                        </p>
+                    </div>
+                    <!-- ステージ達成度バッジ -->
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-2 text-center">
+                        <div class="text-xs font-bold text-amber-800" id="stage-stars-label">ステージ獲得スター</div>
+                        <div class="text-lg font-extrabold text-amber-600">
+                            ⭐ <span id="stage-stars">0</span> / <span id="stage-max-stars">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3段階評価の凡例ガイド -->
+                <div id="legend-guide" class="bg-slate-50 rounded-2xl p-3 mb-4 border border-slate-200 flex flex-wrap items-center justify-around gap-2 text-xs font-bold text-slate-600">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center">ー</span>
+                        <span id="legend-0">これから</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-600 border border-amber-400 flex items-center justify-center">🔥</span>
+                        <span id="legend-1">れんしゅう中 (⭐1)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-full bg-sky-100 text-sky-600 border border-sky-400 flex items-center justify-center">⭕</span>
+                        <span id="legend-2">できた！ (⭐2)</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-600 border border-rose-400 flex items-center justify-center">👑</span>
+                        <span id="legend-3">かんぺき！ (⭐3)</span>
+                    </div>
+                </div>
+
+                <!-- 技リストコンテナ -->
+                <div id="skills-list" class="space-y-3">
+                    <!-- JSで技カードを動的生成 -->
+                </div>
+
+                <!-- 高学年向け：連続技チャレンジメモ（5・6年コースのみ表示） -->
+                <div id="combo-challenge-box" class="hidden mt-5 bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-200 rounded-2xl p-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="text-xl">✨</span>
+                        <h3 class="font-extrabold text-indigo-900 text-sm sm:text-base">高学年スペシャル：連続技（組み合わせ）にチャレンジ！</h3>
+                    </div>
+                    <p class="text-xs text-indigo-700 mb-3">
+                        「はじめのポーズ → 上がり技 → 支持回転技 → 下り技 → おわりのポーズ」をつなげてやってみよう！
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs font-bold">
+                        <div class="bg-white p-2 rounded-xl border border-indigo-200 shadow-sm">
+                            <span class="text-indigo-500 block">① 上がり技</span>
+                            <span class="text-slate-700">逆上がり・膝掛け上がり など</span>
+                        </div>
+                        <div class="bg-white p-2 rounded-xl border border-indigo-200 shadow-sm">
+                            <span class="text-indigo-500 block">② 支持回転技</span>
+                            <span class="text-slate-700">かかえ込み回り・空中前回り など</span>
+                        </div>
+                        <div class="bg-white p-2 rounded-xl border border-indigo-200 shadow-sm">
+                            <span class="text-indigo-500 block">③ 下り技</span>
+                            <span class="text-slate-700">前回り下り・踏み越し下り など</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- フッター（データ管理ボタン） -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+            <div>
+                文部科学省『小学校学習指導要領（平成29年告示）解説 体育編』準拠
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openModal('reset-modal')" id="reset-footer-btn" class="text-rose-500 hover:text-rose-700 font-bold underline">
+                    きろくをリセットする
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Googleスプレッドシート記録＆ダウンロードモーダル -->
+    <div id="export-modal" onclick="if(event.target===this) closeModal('export-modal')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 border-4 border-emerald-500 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg sm:text-xl font-extrabold text-emerald-900 flex items-center gap-2">
+                    <span>📊</span> <span id="export-modal-title">Googleスプレッドシートへの記録・保存</span>
+                </h3>
+                <button onclick="closeModal('export-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+
+            <!-- 現在の記録サマリー -->
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 mb-4 text-xs sm:text-sm">
+                <div class="font-extrabold text-emerald-900 mb-1" id="export-user-summary">
+                    1年 1組 1番 （なまえ未入力）
+                </div>
+                <div class="text-emerald-800 font-bold" id="export-score-summary">
+                    獲得スター：0 / 81 ｜ 称号：てつぼうみならい
+                </div>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-slate-700">
+                <!-- 方法1：CSVファイルとしてダウンロード -->
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                    <p class="font-extrabold text-slate-800 mb-1">① スプレッドシート用ファイル（CSV）をダウンロード</p>
+                    <p class="text-xs text-slate-600 mb-2.5">
+                        ダウンロードしたファイルをGoogleドライブにアップロードするか、Googleスプレッドシートの「ファイル ＞ インポート」で開くと、すべての技の達成状況が一覧表になります。
+                    </p>
+                    <button onclick="downloadSpreadsheetCSV()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow transition active:scale-95 flex items-center justify-center gap-2">
+                        <span>⬇️</span> <span>スプレッドシート用ファイルをダウンロード (.csv)</span>
+                    </button>
+                </div>
+
+                <!-- 方法2：クリップボードにコピーして直接貼り付け -->
+                <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
+                    <p class="font-extrabold text-sky-900 mb-1">② コピーしてGoogleスプレッドシートに直接はりつけ</p>
+                    <p class="text-xs text-sky-800 mb-2.5">
+                        下のボタンで記録をコピーし、Googleスプレッドシートのセル（A1など）で貼り付け（Ctrl+V / ペースト）すると、そのまま表として記録できます。
+                    </p>
+                    <div class="flex gap-2">
+                        <button onclick="copyForSpreadsheet()" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl shadow transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <span>📋</span> <span id="copy-sheet-btn-text">記録をコピーする</span>
+                        </button>
+                        <a href="https://sheets.new" target="_blank" rel="noopener noreferrer" class="py-2.5 px-3 bg-white hover:bg-sky-100 text-sky-700 border-2 border-sky-300 font-extrabold rounded-xl transition flex items-center justify-center gap-1 text-xs">
+                            <span>新規シートを開く ↗</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- アプリデータ・制御スクリプト -->
-  <script>
-    // 教科別ページデータ（ひらがな不使用・自然表現＆各教科ツール未登録状態）
-    const pageData = {
-      home: {
-        title: '学習デジタルライブラリ',
-        subtitle: '使用アプリ・教科選択',
-        heading: '基本 Googleアプリ',
-        tools: [
-          { title: 'クラスルーム', desc: '課題・連絡確認', icon: 'fa-solid fa-chalkboard-user', color: 'from-emerald-500 to-teal-600', url: 'https://classroom.google.com' },
-          { title: 'スライド', desc: '発表資料作成', icon: 'fa-solid fa-display', color: 'from-amber-400 to-orange-500', url: 'https://docs.google.com/presentation' },
-          { title: 'ドキュメント', desc: '作文・文書作成', icon: 'fa-solid fa-file-lines', color: 'from-sky-400 to-blue-600', url: 'https://docs.google.com/document' },
-          { title: 'スプレッドシート', desc: '表・グラフ作成', icon: 'fa-solid fa-table-cells', color: 'from-green-500 to-emerald-600', url: 'https://docs.google.com/spreadsheets' },
-          { title: 'Google フォーム', desc: '調査・小テスト', icon: 'fa-solid fa-list-check', color: 'from-purple-500 to-indigo-600', url: 'https://docs.google.com/forms' },
-          { title: 'Google ドライブ', desc: 'データ保存・共有', icon: 'fa-brands fa-google-drive', color: 'from-blue-500 to-indigo-600', url: 'https://drive.google.com' }
-        ]
-      },
-      kokugo: {
-        title: '国語ツール',
-        subtitle: '国語学習アプリ一覧',
-        heading: '国語ツール一覧',
-        tools: [
-          { title: '３分学習', desc: 'Googleスライド教材', icon: 'fa-solid fa-display', color: 'from-amber-400 to-orange-500', url: 'https://docs.google.com/presentation/d/1oA3Nq5xH8HGczyupX0fIA0DnR-kHz4eKELKjmK74UCI/edit?slide=id.p#slide=id.p' },
-          { title: '国語ワークシート提出', desc: 'スプレッドシート提出', icon: 'fa-solid fa-table-cells', color: 'from-emerald-500 to-teal-600', url: 'https://docs.google.com/spreadsheets/d/1Jnva4SQDf2FoKlUQNgOp6uxiUO_MOBkSiT1yLt_3n2E/edit' },
-          { title: '感想共有アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-comments', color: 'from-rose-500 to-pink-600', url: 'https://rensyu-romaji.my.canva.site/dahc-40htu' },
-          { title: '意見文道場', desc: 'Web学習アプリ', icon: 'fa-solid fa-pen-nib', color: 'from-sky-500 to-indigo-600', url: 'https://nakamurah01.github.io/Opinion_statement_training/' }
-        ]
-      },
-      sansu: {
-        title: '算数ツール',
-        subtitle: '算数学習アプリ一覧',
-        heading: '算数ツール一覧',
-        tools: [
-          { title: '３分学習', desc: 'Web学習アプリ', icon: 'fa-solid fa-calculator', color: 'from-sky-400 to-blue-600', url: 'https://rensyu-romaji.my.canva.site/c14p4341gzz6xv4r' }
-        ]
-      },
-      rika: {
-        title: '理科ツール',
-        subtitle: '理科学習アプリ一覧',
-        heading: '理科ツール一覧',
-        tools: []
-      },
-      shakai: {
-        title: '社会ツール',
-        subtitle: '社会学習アプリ一覧',
-        heading: '社会ツール一覧',
-        tools: [
-          { title: '社会ワークシート提出', desc: 'スプレッドシート提出', icon: 'fa-solid fa-table-cells', color: 'from-amber-500 to-orange-600', url: 'https://docs.google.com/spreadsheets/d/1RdqbWwnoVkWmqyRwFFCMZAGeT1SbUyQvc0se7NoWB7c/edit?gid=0#gid=0' }
-        ]
-      },
-      taiiku: {
-        title: '体育ツール',
-        subtitle: '体育学習アプリ・領域別一覧',
-        heading: '体育共通ツール一覧',
-        tools: [
-          { title: '体育振り返りアプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-clipboard-check', color: 'from-orange-500 to-amber-600', url: 'https://rensyu-romaji.my.canva.site/2026taiiku' }
-        ]
-      },
-      taiiku_karada: {
-        title: '体育：体つくり運動',
-        subtitle: '体つくり運動学習アプリ一覧',
-        heading: '体つくり運動ツール一覧',
-        tools: [
-          { title: 'なわとびアドベンチャー', desc: 'Web学習アプリ', icon: 'fa-solid fa-bolt', color: 'from-emerald-500 to-teal-600', url: 'https://nakamurah01.github.io/jump_rope_adventure/' }
-        ]
-      },
-      taiiku_kikai: {
-        title: '体育：器械運動',
-        subtitle: '器械運動学習アプリ一覧',
-        heading: '器械運動ツール一覧',
-        tools: [
-          { title: 'マット運動アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-person-falling', color: 'from-orange-500 to-amber-600', url: 'https://codetoapp-6773.ai.studio/' },
-          { title: '跳び箱運動アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-medal', color: 'from-rose-500 to-pink-600', url: 'https://service-819256422223.asia-south1.run.app/' },
-          { title: '跳び箱運動チェックポイント', desc: 'Googleスライド資料', icon: 'fa-solid fa-list-check', color: 'from-amber-400 to-orange-500', url: 'https://docs.google.com/presentation/d/1xmB87bTJE_54Lbp4ZdlxhaMYDdx6JL8flI5NiEOO_rw/edit?usp=drive_link' },
-          { title: '跳び箱運動低学年サポートカード', desc: 'Googleスライド資料', icon: 'fa-solid fa-display', color: 'from-sky-400 to-blue-600', url: 'https://docs.google.com/presentation/d/1CG4rbl2voHsQcFIYR8x6tLhm8WIv6nG33yW2G-r-CUU/edit?usp=drive_link' },
-          { title: '跳び箱運動中学年サポートカード', desc: 'Googleスライド資料', icon: 'fa-solid fa-display', color: 'from-emerald-500 to-teal-600', url: 'https://docs.google.com/presentation/d/1TzFCDmo0guOzFZSrhiqSu1d8XJoMW9lS05_fn0aHxdU/edit?usp=drive_link' },
-          { title: '跳び箱運動高学年サポートカード', desc: 'Googleスライド資料', icon: 'fa-solid fa-display', color: 'from-indigo-500 to-purple-600', url: 'https://docs.google.com/presentation/d/1oBKMfzb9FOf5xGU-jnt-mvEagMKc_mIla6svrRggT18/edit?usp=drive_link' }
-        ]
-      },
-      taiiku_rikujo: {
-        title: '体育：陸上運動',
-        subtitle: '陸上運動学習アプリ一覧',
-        heading: '陸上運動ツール一覧',
-        tools: []
-      },
-      taiiku_ball: {
-        title: '体育：ボール運動',
-        subtitle: 'ボール運動学習アプリ一覧',
-        heading: 'ボール運動ツール一覧',
-        tools: [
-          { title: 'バスケットボール作戦＆分析アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-basketball', color: 'from-orange-500 to-rose-600', url: 'https://nakamurah01.github.io/basketball-strategyboard/' }
-        ]
-      },
-      other: {
-        title: '他教科・共通ツール',
-        subtitle: '他教科・共通学習アプリ一覧',
-        heading: '他教科・共通ツール一覧',
-        tools: [
-          { title: '総合：福祉ワークシート', desc: 'クラスルーム課題', icon: 'fa-solid fa-hand-holding-heart', color: 'from-purple-500 to-indigo-600', url: 'https://classroom.google.com/c/ODU4Mzc5ODE1NDEy/a/ODk0MDA4ODk1MTUx/details' }
-        ]
-      }
-    };
+    <!-- あそびかたモーダル -->
+    <div id="help-modal" onclick="if(event.target===this) closeModal('help-modal')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-sky-500 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-extrabold text-sky-900 flex items-center gap-2">
+                    <span>📖</span> <span id="help-modal-title">あそびかた</span>
+                </h3>
+                <button onclick="closeModal('help-modal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+            </div>
+            <div id="help-modal-body" class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <p><strong>1. じぶんの学年・組・番号・名前をえらぼう！</strong><br>学年や組をえらぶと、その学年で習う漢字に自動で切りかわります。</p>
+                <p><strong>2. ステージをえらんで技にチャレンジ！</strong><br>できた技のボタン（🔥練習 / ⭕できた！ / 👑完璧）をおすと、スターが集まってマップが進みます。</p>
+                <p><strong>3. 自動保存＆スプレッドシート記録</strong><br>記録はタブレットに自動保存されます。上の「スプレッドシートに記録・保存」から表ファイルも作れます。</p>
+            </div>
+            <button onclick="closeModal('help-modal')" class="mt-5 w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl shadow">とじる</button>
+        </div>
+    </div>
 
-    // カードHTML生成
-    function createCardHTML(tool) {
-      return `
-        <button onclick="openTool('${tool.title}', '${tool.url}')" 
-          class="tool-card rounded-2xl p-4 flex flex-col items-center text-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500">
-          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${tool.color} text-white flex items-center justify-center text-2xl shadow-md mb-3">
-            <i class="${tool.icon}"></i>
-          </div>
-          <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-snug mb-1 tracking-wide">${tool.title}</h4>
-          ${tool.desc ? `<p class="text-xs text-slate-500">${tool.desc}</p>` : ''}
-        </button>
-      `;
-    }
+    <!-- リセット確認モーダル -->
+    <div id="reset-modal" onclick="if(event.target===this) closeModal('reset-modal')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-rose-400 shadow-2xl text-center">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h3 id="reset-modal-title" class="text-lg font-extrabold text-slate-800 mb-2">きろくをリセットしますか？</h3>
+            <p id="reset-modal-desc" class="text-xs text-slate-600 mb-5">これまで集めたスターや技のチェックがすべて消えてしまいます。</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('reset-modal')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold rounded-xl">やめる</button>
+                <button onclick="resetAllProgress()" class="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-extrabold rounded-xl shadow">リセットする</button>
+            </div>
+        </div>
+    </div>
 
-    // 教科ページ切替処理
-    function switchPage(pageKey) {
-      const data = pageData[pageKey];
-      if (!data) return;
+    <!-- ステージクリアお祝いトースト通知 -->
+    <div id="celebration-toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-900 border-4 border-white px-6 py-3 rounded-full shadow-2xl font-extrabold text-sm sm:text-base z-50 hidden items-center gap-2 transition-all">
+        <span class="text-2xl">🎉</span>
+        <span id="celebration-text">ステージクリア！おめでとう！</span>
+    </div>
 
-      // ヘッダー・見出更新
-      document.getElementById('pageTitle').textContent = data.title;
-      document.getElementById('pageSubtitle').textContent = data.subtitle;
-      document.getElementById('gridHeading').textContent = data.heading;
+    <script>
+        /**
+         * 文部科学省 小学校学習指導要領「学年別漢字配当表」完全準拠
+         * アプリ内で使用するすべての漢字について、どの学年で習うかを定義します。
+         * 選択された学年までに習う漢字は「必ず漢字」で表示し、未習の漢字のみをひらがなに変換します。
+         * （5年生・6年生は全漢字を使用します）
+         */
+        const KANJI_GRADE_MAP = {
+            // 1年生配当漢字 (80字)
+            '一': 1, '二': 1, '三': 1, '四': 1, '五': 1, '六': 1, '七': 1, '八': 1, '九': 1, '十': 1,
+            '百': 1, '千': 1, '上': 1, '下': 1, '左': 1, '右': 1, '中': 1, '大': 1, '小': 1, '月': 1,
+            '日': 1, '年': 1, '早': 1, '木': 1, '林': 1, '山': 1, '川': 1, '土': 1, '空': 1, '田': 1,
+            '天': 1, '生': 1, '花': 1, '草': 1, '虫': 1, '犬': 1, '人': 1, '名': 1, '女': 1, '男': 1,
+            '子': 1, '目': 1, '耳': 1, '口': 1, '手': 1, '足': 1, '見': 1, '音': 1, '力': 1, '気': 1,
+            '円': 1, '入': 1, '出': 1, '立': 1, '休': 1, '先': 1, '夕': 1, '本': 1, '文': 1, '字': 1,
+            '学': 1, '校': 1, '村': 1, '町': 1, '森': 1, '正': 1, '水': 1, '火': 1, '玉': 1, '王': 1,
+            '石': 1, '竹': 1, '糸': 1, '貝': 1, '車': 1, '金': 1, '雨': 1, '赤': 1, '青': 1, '白': 1,
 
-      // ホーム画面時のみ「教科一覧」表示
-      const subjectLinks = document.getElementById('subjectLinksSection');
-      if (pageKey === 'home') {
-        subjectLinks.classList.remove('hidden');
-      } else {
-        subjectLinks.classList.add('hidden');
-      }
+            // 2年生配当漢字 (160字)
+            '引': 2, '羽': 2, '雲': 2, '園': 2, '遠': 2, '何': 2, '科': 2, '夏': 2, '家': 2, '歌': 2,
+            '画': 2, '回': 2, '会': 2, '海': 2, '絵': 2, '外': 2, '角': 2, '楽': 2, '活': 2, '間': 2,
+            '丸': 2, '岩': 2, '顔': 2, '汽': 2, '記': 2, '帰': 2, '弓': 2, '牛': 2, '魚': 2, '京': 2,
+            '強': 2, '教': 2, '近': 2, '兄': 2, '形': 2, '計': 2, '元': 2, '言': 2, '原': 2, '戸': 2,
+            '古': 2, '午': 2, '後': 2, '語': 2, '工': 2, '公': 2, '広': 2, '交': 2, '光': 2, '考': 2,
+            '行': 2, '高': 2, '黄': 2, '合': 2, '谷': 2, '国': 2, '黒': 2, '今': 2, '才': 2, '細': 2,
+            '作': 2, '算': 2, '止': 2, '市': 2, '矢': 2, '姉': 2, '思': 2, '紙': 2, '寺': 2, '自': 2,
+            '時': 2, '室': 2, '社': 2, '弱': 2, '首': 2, '秋': 2, '週': 2, '春': 2, '書': 2, '少': 2,
+            '場': 2, '色': 2, '食': 2, '心': 2, '新': 2, '親': 2, '図': 2, '数': 2, '西': 2, '声': 2,
+            '星': 2, '晴': 2, '切': 2, '雪': 2, '船': 2, '線': 2, '前': 2, '組': 2, '走': 2, '多': 2,
+            '太': 2, '体': 2, '台': 2, '地': 2, '池': 2, '知': 2, '茶': 2, '昼': 2, '長': 2, '鳥': 2,
+            '朝': 2, '直': 2, '通': 2, '弟': 2, '店': 2, '点': 2, '電': 2, '刀': 2, '冬': 2, '当': 2,
+            '東': 2, '答': 2, '頭': 2, '同': 2, '道': 2, '読': 2, '内': 2, '南': 2, '肉': 2, '馬': 2,
+            '売': 2, '買': 2, '麦': 2, '半': 2, '番': 2, '父': 2, '風': 2, '分': 2, '聞': 2, '米': 2,
+            '歩': 2, '母': 2, '方': 2, '北': 2, '毎': 2, '妹': 2, '万': 2, '明': 2, '鳴': 2, '毛': 2,
+            '門': 2, '夜': 2, '野': 2, '友': 2, '用': 2, '曜': 2, '来': 2, '里': 2, '理': 2, '話': 2,
 
-      // 体育または体育サブページ時のみ「体育領域別ページ」表示
-      const taiikuSub = document.getElementById('taiikuSubSection');
-      const backToTaiikuBtn = document.getElementById('backToTaiikuBtn');
-      const isTaiikuGroup = pageKey === 'taiiku' || pageKey.startsWith('taiiku_');
-      if (isTaiikuGroup) {
-        taiikuSub.classList.remove('hidden');
-        if (pageKey.startsWith('taiiku_')) {
-          backToTaiikuBtn.classList.remove('hidden');
-        } else {
-          backToTaiikuBtn.classList.add('hidden');
+            // 3年生配当漢字 (200字)
+            '悪': 3, '安': 3, '暗': 3, '医': 3, '委': 3, '意': 3, '育': 3, '員': 3, '院': 3, '飲': 3,
+            '運': 3, '泳': 3, '駅': 3, '央': 3, '横': 3, '屋': 3, '温': 3, '化': 3, '荷': 3, '界': 3,
+            '開': 3, '階': 3, '寒': 3, '感': 3, '漢': 3, '館': 3, '岸': 3, '起': 3, '期': 3, '客': 3,
+            '究': 3, '急': 3, '級': 3, '宮': 3, '球': 3, '去': 3, '橋': 3, '業': 3, '曲': 3, '局': 3,
+            '銀': 3, '区': 3, '苦': 3, '具': 3, '君': 3, '係': 3, '軽': 3, '血': 3, '決': 3, '研': 3,
+            '県': 3, '庫': 3, '湖': 3, '向': 3, '幸': 3, '港': 3, '号': 3, '根': 3, '祭': 3, '皿': 3,
+            '仕': 3, '死': 3, '使': 3, '始': 3, '指': 3, '歯': 3, '詩': 3, '次': 3, '事': 3, '持': 3,
+            '式': 3, '実': 3, '写': 3, '者': 3, '主': 3, '守': 3, '取': 3, '酒': 3, '受': 3, '州': 3,
+            '拾': 3, '終': 3, '習': 3, '集': 3, '住': 3, '重': 3, '宿': 3, '所': 3, '暑': 3, '助': 3,
+            '昭': 3, '消': 3, '商': 3, '章': 3, '勝': 3, '乗': 3, '植': 3, '申': 3, '身': 3, '神': 3,
+            '真': 3, '深': 3, '進': 3, '世': 3, '整': 3, '昔': 3, '全': 3, '相': 3, '送': 3, '想': 3,
+            '息': 3, '速': 3, '族': 3, '他': 3, '打': 3, '対': 3, '待': 3, '代': 3, '第': 3, '題': 3,
+            '炭': 3, '短': 3, '談': 3, '着': 3, '注': 3, '柱': 3, '丁': 3, '帳': 3, '調': 3, '追': 3,
+            '定': 3, '庭': 3, '笛': 3, '鉄': 3, '転': 3, '都': 3, '度': 3, '投': 3, '豆': 3, '島': 3,
+            '湯': 3, '登': 3, '等': 3, '動': 3, '童': 3, '農': 3, '波': 3, '配': 3, '倍': 3, '箱': 3,
+            '畑': 3, '発': 3, '反': 3, '坂': 3, '板': 3, '皮': 3, '悲': 3, '美': 3, '備': 3, '筆': 3,
+            '氷': 3, '表': 3, '秒': 3, '病': 3, '品': 3, '負': 3, '部': 3, '服': 3, '福': 3, '物': 3,
+            '平': 3, '返': 3, '勉': 3, '放': 3, '味': 3, '命': 3, '面': 3, '問': 3, '役': 3, '薬': 3,
+            '由': 3, '油': 3, '有': 3, '遊': 3, '予': 3, '羊': 3, '洋': 3, '葉': 3, '陽': 3, '様': 3,
+            '落': 3, '流': 3, '旅': 3, '両': 3, '緑': 3, '礼': 3, '列': 3, '練': 3, '路': 3, '和': 3,
+
+            // 4年生配当漢字 (202字)
+            '愛': 4, '案': 4, '以': 4, '衣': 4, '位': 4, '茨': 4, '印': 4, '英': 4, '栄': 4, '媛': 4,
+            '塩': 4, '岡': 4, '億': 4, '加': 4, '果': 4, '貨': 4, '課': 4, '芽': 4, '賀': 4, '改': 4,
+            '械': 4, '害': 4, '街': 4, '各': 4, '覚': 4, '潟': 4, '完': 4, '官': 4, '管': 4, '関': 4,
+            '観': 4, '願': 4, '希': 4, '季': 4, '紀': 4, '喜': 4, '旗': 4, '器': 4, '機': 4, '議': 4,
+            '求': 4, '泣': 4, '救': 4, '給': 4, '挙': 4, '漁': 4, '共': 4, '協': 4, '鏡': 4, '競': 4,
+            '極': 4, '熊': 4, '訓': 4, '軍': 4, '郡': 4, '群': 4, '径': 4, '景': 4, '芸': 4, '欠': 4,
+            '結': 4, '建': 4, '健': 4, '験': 4, '固': 4, '功': 4, '好': 4, '香': 4, '候': 4, '康': 4,
+            '佐': 4, '差': 4, '菜': 4, '最': 4, '埼': 4, '材': 4, '崎': 4, '昨': 4, '札': 4, '刷': 4,
+            '察': 4, '参': 4, '産': 4, '散': 4, '残': 4, '氏': 4, '司': 4, '史': 4, '姉': 4, '歯': 4,
+            '詩': 4, '試': 4, '辞': 4, '失': 4, '借': 4, '種': 4, '周': 4, '祝': 4, '順': 4, '初': 4,
+            '松': 4, '笑': 4, '唱': 4, '焼': 4, '照': 4, '賞': 4, '臣': 4, '信': 4, '成': 4, '省': 4,
+            '清': 4, '静': 4, '席': 4, '積': 4, '折': 4, '節': 4, '説': 4, '浅': 4, '戦': 4, '選': 4,
+            '然': 4, '争': 4, '倉': 4, '巣': 4, '束': 4, '側': 4, '続': 4, '卒': 4, '孫': 4, '帯': 4,
+            '隊': 4, '達': 4, '単': 4, '置': 4, '仲': 4, '沖': 4, '兆': 4, '低': 4, '底': 4, '的': 4,
+            '典': 4, '伝': 4, '徒': 4, '努': 4, '灯': 4, '働': 4, '特': 4, '得': 4, '毒': 4, '熱': 4,
+            '念': 4, '敗': 4, '梅': 4, '博': 4, '飯': 4, '飛': 4, '必': 4, '票': 4, '標': 4, '不': 4,
+            '夫': 4, '付': 4, '府': 4, '阜': 4, '富': 4, '副': 4, '兵': 4, '別': 4, '辺': 4, '変': 4,
+            '便': 4, '包': 4, '法': 4, '望': 4, '牧': 4, '末': 4, '満': 4, '未': 4, '民': 4, '脈': 4,
+            '務': 4, '無': 4, '迷': 4, '約': 4, '勇': 4, '要': 4, '養': 4, '浴': 4, '利': 4, '陸': 4,
+            '良': 4, '料': 4, '量': 4, '輪': 4, '類': 4, '令': 4, '冷': 4, '例': 4, '連': 4, '老': 4,
+            '労': 4, '録': 4,
+
+            // 5年生配当漢字 (193字)
+            '圧': 5, '囲': 5, '移': 5, '因': 5, '永': 5, '営': 5, '衛': 5, '易': 5, '益': 5, '液': 5,
+            '演': 5, '応': 5, '往': 5, '桜': 5, '可': 5, '仮': 5, '価': 5, '河': 5, '過': 5, '快': 5,
+            '解': 5, '格': 5, '確': 5, '額': 5, '刊': 5, '幹': 5, '慣': 5, '眼': 5, '紀': 5, '基': 5,
+            '寄': 5, '規': 5, '喜': 5, '技': 5, '義': 5, '逆': 5, '久': 5, '旧': 5, '救': 5, '居': 5,
+            '許': 5, '境': 5, '均': 5, '禁': 5, '句': 5, '型': 5, '経': 5, '潔': 5, '件': 5, '険': 5,
+            '検': 5, '絹': 5, '権': 5, '憲': 5, '源': 5, '限': 5, '個': 5, '護': 5, '効': 5, '厚': 5,
+            '耕': 5, '航': 5, '鉱': 5, '構': 5, '興': 5, '講': 5, '告': 5, '混': 5, '査': 5, '再': 5,
+            '災': 5, '妻': 5, '採': 5, '際': 5, '在': 5, '財': 5, '罪': 5, '殺': 5, '雑': 5, '酸': 5,
+            '賛': 5, '士': 5, '支': 5, '史': 5, '志': 5, '枝': 5, '師': 5, '資': 5, '飼': 5, '示': 5,
+            '似': 5, '識': 5, '質': 5, '舎': 5, '謝': 5, '授': 5, '修': 5, '述': 5, '術': 5, '準': 5,
+            '序': 5, '招': 5, '証': 5, '象': 5, '賞': 5, '条': 5, '状': 5, '常': 5, '情': 5, '織': 5,
+            '職': 5, '制': 5, '性': 5, '政': 5, '勢': 5, '精': 5, '製': 5, '税': 5, '責': 5, '績': 5,
+            '接': 5, '設': 5, '絶': 5, '祖': 5, '素': 5, '総': 5, '造': 5, '像': 5, '増': 5, '則': 5,
+            '測': 5, '属': 5, '率': 5, '損': 5, '貸': 5, '態': 5, '団': 5, '断': 5, '築': 5, '貯': 5,
+            '張': 5, '停': 5, '提': 5, '程': 5, '適': 5, '統': 5, '堂': 5, '銅': 5, '導': 5, '得': 5,
+            '毒': 5, '独': 5, '任': 5, '燃': 5, '能': 5, '破': 5, '犯': 5, '判': 5, '版': 5, '比': 5,
+            '肥': 5, '非': 5, '費': 5, '備': 5, '評': 5, '貧': 5, '布': 5, '婦': 5, '武': 5, '復': 5,
+            '複': 5, '仏': 5, '粉': 5, '編': 5, '弁': 5, '保': 5, '墓': 5, '報': 5, '豊': 5, '防': 5,
+            '貿': 5, '暴': 5, '脈': 5, '務': 5, '夢': 5, '迷': 5, '綿': 5, '輸': 5, '余': 5, '容': 5,
+            '略': 5, '留': 5, '領': 5, '歴': 5,
+
+            // 6年生配当漢字 (191字)
+            '胃': 6, '異': 6, '遺': 6, '域': 6, '宇': 6, '映': 6, '延': 6, '沿': 6, '恩': 6, '我': 6,
+            '灰': 6, '拡': 6, '革': 6, '閣': 6, '割': 6, '株': 6, '干': 6, '巻': 6, '看': 6, '簡': 6,
+            '危': 6, '机': 6, '揮': 6, '貴': 6, '疑': 6, '吸': 6, '供': 6, '胸': 6, '郷': 6, '勤': 6,
+            '筋': 6, '系': 6, '敬': 6, '警': 6, '劇': 6, '激': 6, '穴': 6, '券': 6, '絹': 6, '権': 6,
+            '憲': 6, '源': 6, '厳': 6, '己': 6, '呼': 6, '誤': 6, '后': 6, '孝': 6, '皇': 6, '紅': 6,
+            '降': 6, '鋼': 6, '刻': 6, '穀': 6, '骨': 6, '困': 6, '砂': 6, '座': 6, '済': 6, '裁': 6,
+            '策': 6, '冊': 6, '蚕': 6, '至': 6, '私': 6, '姿': 6, '視': 6, '詞': 6, '誌': 6, '磁': 6,
+            '射': 6, '捨': 6, '尺': 6, '若': 6, '樹': 6, '収': 6, '宗': 6, '就': 6, '衆': 6, '従': 6,
+            '縦': 6, '縮': 6, '熟': 6, '純': 6, '処': 6, '署': 6, '諸': 6, '除': 6, '承': 6, '将': 6,
+            '傷': 6, '障': 6, '蒸': 6, '針': 6, '仁': 6, '垂': 6, '推': 6, '寸': 6, '盛': 6, '聖': 6,
+            '誠': 6, '舌': 6, '宣': 6, '専': 6, '泉': 6, '洗': 6, '染': 6, '銭': 6, '善': 6, '奏': 6,
+            '窓': 6, '創': 6, '装': 6, '層': 6, '操': 6, '蔵': 6, '臓': 6, '存': 6, '尊': 6, '退': 6,
+            '宅': 6, '担': 6, '探': 6, '誕': 6, '段': 6, '暖': 6, '値': 6, '宙': 6, '忠': 6, '著': 6,
+            '庁': 6, '頂': 6, '腸': 6, '潮': 6, '賃': 6, '痛': 6, '敵': 6, '展': 6, '討': 6, '党': 6,
+            '糖': 6, '届': 6, '難': 6, '乳': 6, '認': 6, '納': 6, '脳': 6, '派': 6, '拝': 6, '背': 6,
+            '肺': 6, '俳': 6, '班': 6, '晩': 6, '否': 6, '批': 6, '秘': 6, '俵': 6, '腹': 6, '奮': 6,
+            '並': 6, '陛': 6, '閉': 6, '片': 6, '補': 6, '暮': 6, '宝': 6, '訪': 6, '亡': 6, '忘': 6,
+            '棒': 6, '枚': 6, '幕': 6, '密': 6, '盟': 6, '模': 6, '訳': 6, '郵': 6, '優': 6, '預': 6,
+            '幼': 6, '欲': 6, '翌': 6, '乱': 6, '卵': 6, '覧': 6, '裏': 6, '律': 6, '臨': 6, '朗': 6,
+            '論': 6
+        };
+
+        // 熟語・送り仮名単位のひらがな読み辞書（未習漢字が含まれる場合のみ置換される）
+        const WORD_READING_LIST = [
+            // 熟語・複合語（長い順に評価）
+            ['横跳び越し下り', 'よことびこしおり'],
+            ['両膝掛け倒立下り', 'りょうひざかけとうりつおり'],
+            ['両膝掛け振動下り', 'りょうひざかけしんどうおり'],
+            ['前方伸膝支持回転', 'ぜんぽうしんしつしじかいてん'],
+            ['後方伸膝支持回転', 'こうほうしんしつしじかいてん'],
+            ['前方片膝掛け回転', 'ぜんぽうかたひざかけかいてん'],
+            ['後方片膝掛け回転', 'こうほうかたひざかけかいてん'],
+            ['前方もも掛け回転', 'ぜんぽうももかけかいてん'],
+            ['後方もも掛け回転', 'こうほうももかけかいてん'],
+            ['片足踏み越し下り', 'かたあしふみこしおり'],
+            ['膝掛け振り上がり', 'ひざかけふりあがり'],
+            ['前方支持回転', 'ぜんぽうしじかいてん'],
+            ['後方支持回転', 'こうほうしじかいてん'],
+            ['補助逆上がり', 'ほじょさかあがり'],
+            ['膝掛け上がり', 'ひざかけあがり'],
+            ['もも掛け上がり', 'ももかけあがり'],
+            ['転向前下り', 'てんこうまえおり'],
+            ['前回り下り', 'まえまわりおり'],
+            ['足抜き回り', 'あしぬきまわり'],
+            ['両膝掛け', 'りょうひざかけ'],
+            ['片膝掛け', 'かたひざかけ'],
+            ['膝掛け', 'ひざかけ'],
+            ['連続技', 'れんぞくわざ'],
+            ['上がり技', 'あがりわざ'],
+            ['支持回転技', 'しじかいてんわざ'],
+            ['下り技', 'おりわざ'],
+            ['後方浮き支持回転', 'こうほううきしじかいてん'],
+            ['連続だるま回り', 'れんぞくだるままわり'],
+            ['けんすい逆上がり', 'けんすいさかあがり'],
+            ['飛行機跳び下り', 'ひこうきとびおり'],
+            ['振り跳び下り', 'ふりとびおり'],
+            ['天国回り', 'てんごくまわり'],
+            ['地獄回り', 'じごくまわり'],
+            ['えび上がり', 'えびあがり'],
+            ['け上がり', 'けあがり'],
+            ['振り上がり', 'ふりあがり'],
+            ['振り下ろし', 'ふりおろし'],
+            ['振り上げ', 'ふりあげ'],
+            ['逆上がり', 'さかあがり'],
+            ['起き上がり', 'おきあがり'],
+            ['跳び上がり', 'とびあがり'],
+            ['跳び下り', 'とびおり'],
+            ['跳び越し', 'とびこし'],
+            ['踏み越し', 'ふみこし'],
+            ['踏み切り板', 'ふみきりいた'],
+            ['前回り', 'まえまわり'],
+            ['後ろ回り', 'うしろまわり'],
+            ['支持回転', 'しじかいてん'],
+            ['伸膝', 'しんしつ'],
+            ['振動', 'しんどう'],
+            ['転向', 'てんこう'],
+            ['倒立', 'とうりつ'],
+            ['補助', 'ほじょ'],
+            ['支持', 'しじ'],
+            ['回転', 'かいてん'],
+            ['連続', 'れんぞく'],
+            ['天国', 'てんごく'],
+            ['地獄', 'じごく'],
+            ['飛行機', 'ひこうき'],
+            ['超難関', 'ちょうなんかん'],
+            ['最高難易度', 'さいこうなんいど'],
+            ['懸垂', 'けんすい'],
+            ['前方', 'ぜんぽう'],
+            ['後方', 'こうほう'],
+            ['片足', 'かたあし'],
+            ['両足首', 'りょうあしくび'],
+            ['両足', 'りょうあし'],
+            ['両手', 'りょうて'],
+            ['両膝', 'りょうひざ'],
+            ['片膝', 'かたひざ'],
+            ['基本技', 'きほんわざ'],
+            ['発展技', 'はってんわざ'],
+            ['運動遊び', 'うんどうあそび'],
+            ['運動', 'うんどう'],
+            ['鉄棒', 'てつぼう'],
+            ['体育', 'たいいく'],
+            ['練習中', 'れんしゅうちゅう'],
+            ['練習', 'れんしゅう'],
+            ['挑戦', 'ちょうせん'],
+            ['完璧', 'かんぺき'],
+            ['自動保存', 'じどうほぞん'],
+            ['一時保存', 'いちじほぞん'],
+            ['保存', 'ほぞん'],
+            ['準拠', 'じゅんきょ'],
+            ['完了', 'かんりょう'],
+            ['未入力', 'みにゅうりょく'],
+            ['未挑戦', 'みちょうせん'],
+            ['達成状況', 'たっせいじょうきょう'],
+            ['記録', 'きろく'],
+            ['情報', 'じょうほう'],
+            ['獲得', 'かくとく'],
+            ['称号', 'しょうごう'],
+            ['完全制覇', 'かんぜんせいは'],
+            ['姿勢', 'しせい'],
+            ['着地', 'ちゃくち'],
+            ['反動', 'はんどう'],
+            ['交互', 'こうご'],
+            ['位置', 'いち'],
+            ['地面', 'じめん'],
+            ['前向き', 'まえむき'],
+            ['後ろ向き', 'うしろむき'],
+            ['逆立ち', 'さかだち'],
+            ['布団干し', 'ふとんほし'],
+            ['布団', 'ふとん'],
+            ['太もも', 'ふともも'],
+            ['お腹', 'おなか'],
+            ['背中', 'せなか'],
+            ['名人', 'めいじん'],
+
+            // 1〜2文字の語・送り仮名付き動詞・形容詞
+            ['上がり', 'あがり'],
+            ['上が', 'あが'],
+            ['下り', 'おり'],
+            ['揺れ', 'ゆれ'],
+            ['振り', 'ふり'],
+            ['振る', 'ふる'],
+            ['回り', 'まわり'],
+            ['回る', 'まわる'],
+            ['起き', 'おき'],
+            ['握っ', 'にぎっ'],
+            ['離し', 'はなし'],
+            ['伸ばし', 'のばし'],
+            ['曲げ', 'まげ'],
+            ['近づけ', 'ちかづけ'],
+            ['引きつけ', 'ひきつけ'],
+            ['保ち', 'たもち'],
+            ['越して', 'こして'],
+            ['丸め', 'まるめ'],
+            ['通っ', 'とおっ'],
+            ['進ん', 'すすん'],
+            ['動かし', 'うごかし'],
+            ['使っ', 'つかっ'],
+            ['低い', 'ひくい'],
+            ['高い', 'たかい'],
+            ['大きく', 'おおきく'],
+            ['静か', 'しずか'],
+            ['腕', 'うで'],
+            ['肘', 'ひじ'],
+            ['膝', 'ひざ'],
+            ['腰', 'こし'],
+            ['腹', 'はら'],
+            ['背', 'せ'],
+            ['胸', 'むね'],
+            ['首', 'くび'],
+            ['頭', 'あたま'],
+            ['肩', 'かた'],
+            ['体', 'からだ'],
+            ['裏', 'うら'],
+            ['横', 'よこ'],
+            ['坂', 'さか'],
+            ['板', 'いた'],
+            ['技', 'わざ'],
+            ['組', 'くみ'],
+            ['番', 'ばん'],
+            ['間', 'あいだ'],
+            ['前', 'まえ'],
+            ['後', 'うしろ']
+        ];
+
+        /**
+         * 指定された学年(grade)に応じて文字列の漢字を使い分ける関数
+         * - 5・6年生：すべての漢字をそのまま使用
+         * - 1〜4年生：その学年までに習う漢字は必ず漢字で残し、未習の漢字を含む語のみひらがなに変換
+         */
+        function formatByGrade(text, grade) {
+            const g = Number(grade) || 1;
+            if (g >= 5) return text;
+
+            let result = text;
+
+            // 辞書内の各単語について、「その学年の未習漢字が1文字でも含まれているか」を判定し、
+            // 未習漢字が含まれている場合のみひらがなに置換する（既習漢字だけの語は絶対にひらがなにしない！）
+            WORD_READING_LIST.forEach(([kanjiWord, reading]) => {
+                if (!result.includes(kanjiWord)) return;
+
+                let hasUnlearnedKanji = false;
+                for (const ch of kanjiWord) {
+                    if (/[\u4E00-\u9FFF]/.test(ch)) {
+                        const reqGrade = KANJI_GRADE_MAP[ch] || 7; // 配当表外（肘・膝・腰・腹・腕など）は中学以降(7)扱い
+                        if (reqGrade > g) {
+                            hasUnlearnedKanji = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (hasUnlearnedKanji) {
+                    result = result.split(kanjiWord).join(reading);
+                }
+            });
+
+            return result;
         }
-      } else {
-        taiikuSub.classList.add('hidden');
-      }
 
-      // 体育サブページボタンのアクティブ状態更新
-      document.querySelectorAll('.taiiku-sub-btn').forEach(btn => {
-        btn.classList.remove('ring-2', 'ring-orange-500', 'bg-orange-50/50');
-      });
-      if (pageKey.startsWith('taiiku_')) {
-        const activeSub = document.getElementById(`sub-${pageKey}`);
-        if (activeSub) {
-          activeSub.classList.add('ring-2', 'ring-orange-500', 'bg-orange-50/50');
+        /**
+         * 文部科学省 小学校学習指導要領解説（体育編）準拠 鉄棒データ構造
+         * 5・6年生基準の完全漢字表記で定義し、表示時に選択学年に応じて自動変換します。
+         */
+        const CURRICULUM_DATA = {
+            low: {
+                id: 'low',
+                name: '1・2年生：はじまりの草原',
+                themeColor: 'emerald',
+                stages: [
+                    {
+                        id: 'low_1',
+                        number: 1,
+                        title: '支持しての揺れや上がり下り',
+                        icon: '🌱',
+                        desc: '腕で体をしっかり支えて、ジャンプしたり揺れたりしよう！',
+                        skills: [
+                            { id: 'l1_1', name: '跳び上がり', tip: '鉄棒を握り、地面を両足でけって腕で体を支える姿勢になります。', level: '運動遊び' },
+                            { id: 'l1_2', name: 'ツバメ', tip: '跳び上がったあと、肘をピンと伸ばし、胸をはって止まります。', level: '運動遊び' },
+                            { id: 'l1_3', name: '布団干し', tip: '鉄棒にお腹をのせ、手足の力をぬいてゆらゆら揺れます。', level: '運動遊び' },
+                            { id: 'l1_4', name: '跳び下り', tip: '体を支えた姿勢から、膝を曲げて静かに着地します。', level: '運動遊び' }
+                        ]
+                    },
+                    {
+                        id: 'low_2',
+                        number: 2,
+                        title: 'ぶら下がり遊び',
+                        icon: '🐒',
+                        desc: '手や足、膝で鉄棒にしっかりつかまって、ぶら下がろう！',
+                        skills: [
+                            { id: 'l2_1', name: 'こうもり', tip: '両膝の裏を鉄棒にしっかりかけて、手を離してぶら下がります。', level: '運動遊び' },
+                            { id: 'l2_2', name: 'さる', tip: '両手で鉄棒にぶら下がり、揺れたり手を交互に動かして横へ進んだりします。', level: '運動遊び' },
+                            { id: 'l2_3', name: 'だるま', tip: '両手で鉄棒を握ってぶら下がり、足をかけずに膝を体に近づけて小さく縮こまります。', level: '運動遊び' },
+                            { id: 'l2_4', name: 'ぶたのまるやき', tip: '両手と両足首で鉄棒にしっかりつかまり、背中をそらせてぶら下がります。', level: '運動遊び' }
+                        ]
+                    },
+                    {
+                        id: 'low_3',
+                        number: 3,
+                        title: '易しい回転遊び',
+                        icon: '🌀',
+                        desc: 'おへそを見ながら、ゆっくり安全に回転しよう！',
+                        skills: [
+                            { id: 'l3_1', name: '前回り下り', tip: '体を支えた姿勢から、おへそを見ながらゆっくり前に回って下ります。', level: '運動遊び' },
+                            { id: 'l3_2', name: '足抜き回り', tip: 'ぶら下がった姿勢から、両手の間に足をくぐらせてクルッと回ります。', level: '運動遊び' }
+                        ]
+                    }
+                ]
+            },
+            mid: {
+                id: 'mid',
+                name: '3・4年生：チャレンジの山脈',
+                themeColor: 'sky',
+                stages: [
+                    {
+                        id: 'mid_1',
+                        number: 1,
+                        title: '上がり技（3・4年）',
+                        icon: '🧗',
+                        desc: '地面をけったり足を振ったりして、鉄棒の上に上がろう！',
+                        skills: [
+                            { id: 'm1_1', name: '膝掛け振り上がり', tip: '片膝を鉄棒にかけ、もう片方の足を大きく振り下ろして起き上がります。', level: '基本技' },
+                            { id: 'm1_2', name: '補助逆上がり', tip: '踏み切り板や低い坂などを使って、体を引きつけて逆上がりをします。', level: '基本技' },
+                            { id: 'm1_3', name: '膝掛け上がり', tip: '片膝を鉄棒にかけた姿勢から、反動を使って鉄棒の上に上がります。', level: '発展技' },
+                            { id: 'm1_4', name: '逆上がり', tip: 'おへそを鉄棒に近づけ、地面をけり上げて回転し、支持の姿勢になります。', level: '発展技' }
+                        ]
+                    },
+                    {
+                        id: 'mid_2',
+                        number: 2,
+                        title: '支持回転技（3・4年）',
+                        icon: '🎡',
+                        desc: '鉄棒の上でバランスをとって、クルッと1回転しよう！',
+                        skills: [
+                            { id: 'm2_1', name: 'かかえこみ前回り（だるま回り）', tip: '膝をかかえるように体を丸め、前向きに1回転します。', level: '基本技' },
+                            { id: 'm2_2', name: '前方片膝掛け回転', tip: '片膝を鉄棒にかけたまま、前向きに大きく1回転します。', level: '基本技' },
+                            { id: 'm2_3', name: 'かかえこみ後ろ回り（だるま回り）', tip: '膝をかかえるように体を丸め、後ろ向きに1回転します。', level: '基本技' },
+                            { id: 'm2_4', name: '後方片膝掛け回転', tip: '片膝を鉄棒にかけたまま、後ろ向きに大きく1回転します。', level: '基本技' },
+                            { id: 'm2_5', name: '前方支持回転', tip: '支持の姿勢から体を前に大きく倒し、足を伸ばしたまま前へ1回転します。', level: '発展技' },
+                            { id: 'm2_6', name: '前方もも掛け回転', tip: '太ももの裏を鉄棒にかけたまま、前向きに大きく1回転します。', level: '発展技' },
+                            { id: 'm2_7', name: '後方支持回転', tip: '足を後ろへ大きく振り、腰を鉄棒につけて後ろへ1回転します。', level: '発展技' },
+                            { id: 'm2_8', name: '後方もも掛け回転', tip: '太ももの裏を鉄棒にかけたまま、後ろ向きに大きく1回転します。', level: '発展技' }
+                        ]
+                    },
+                    {
+                        id: 'mid_3',
+                        number: 3,
+                        title: '下り技（3・4年）',
+                        icon: '🪂',
+                        desc: '技のしめくくり！安全にカッコよく着地を決めよう！',
+                        skills: [
+                            { id: 'm3_1', name: '前回り下り', tip: '支持の姿勢から前へ回転し、膝を曲げて静かに着地します。', level: '基本技' },
+                            { id: 'm3_2', name: '転向前下り', tip: '支持の姿勢から体を前に倒し、手で鉄棒を支えながら前へ下ります。', level: '基本技' },
+                            { id: 'm3_3', name: '両膝掛け倒立下り', tip: '両膝掛けから手を地面につき、逆立ちの姿勢を通って着地します。', level: '基本技' },
+                            { id: 'm3_4', name: '片足踏み越し下り', tip: '支持の姿勢から片足を鉄棒の前に踏み越し、反動を使って下ります。', level: '発展技' },
+                            { id: 'm3_5', name: '両膝掛け振動下り', tip: '両膝を鉄棒にかけて大きく揺れ、タイミングよく手を離して着地します。', level: '発展技' }
+                        ]
+                    }
+                ]
+            },
+            high: {
+                id: 'high',
+                name: '5・6年生：マスターの天空城',
+                themeColor: 'indigo',
+                stages: [
+                    {
+                        id: 'high_1',
+                        number: 1,
+                        title: '上がり技（5・6年）',
+                        icon: '🚀',
+                        desc: '基本技を安定させ、さらにレベルの高い上がり技へ！',
+                        skills: [
+                            { id: 'h1_1', name: '膝掛け上がり', tip: '片膝を鉄棒にかけ、反動を使ってスムーズに支持の姿勢になります。', level: '基本技' },
+                            { id: 'h1_2', name: '逆上がり', tip: '肘を曲げて体を引きつけ、回転の勢いをコントロールして上がります。', level: '基本技' },
+                            { id: 'h1_3', name: 'もも掛け上がり', tip: '太ももの裏を鉄棒にかけ、反動を大きく使って起き上がります。', level: '発展技' }
+                        ]
+                    },
+                    {
+                        id: 'high_2',
+                        number: 2,
+                        title: '支持回転技（5・6年）',
+                        icon: '🌪️',
+                        desc: 'ダイナミックな回転技をマスターして、連続技につなげよう！',
+                        skills: [
+                            { id: 'h2_1', name: '前方支持回転', tip: '腰を高い位置に保ち、体を伸ばしてダイナミックに前へ1回転します。', level: '基本技' },
+                            { id: 'h2_2', name: '前方もも掛け回転', tip: 'ももを鉄棒にかけたまま、上体を起こして前向きに大きく1回転します。', level: '基本技' },
+                            { id: 'h2_3', name: '後方支持回転', tip: '後ろに大きく足を振り上げ、腰を鉄棒につけて後ろへ1回転します。', level: '基本技' },
+                            { id: 'h2_4', name: '後方もも掛け回転', tip: 'ももを鉄棒にかけたまま、背中をそらせて後ろ向きに1回転します。', level: '基本技' },
+                            { id: 'h2_5', name: '前方伸膝支持回転', tip: '膝と肘をまっすぐ伸ばしたまま、大きく前へ1回転します。', level: '発展技' },
+                            { id: 'h2_6', name: '後方伸膝支持回転', tip: '膝と肘をまっすぐ伸ばしたまま、大きく後ろへ1回転します。', level: '発展技' }
+                        ]
+                    },
+                    {
+                        id: 'high_3',
+                        number: 3,
+                        title: '下り技（5・6年）',
+                        icon: '👑',
+                        desc: '連続技の最後は、美しい着地と「おわりのポーズ」で決めよう！',
+                        skills: [
+                            { id: 'h3_1', name: '片足踏み越し下り', tip: '片足を鉄棒の前に踏み越し、姿勢よく着地してポーズをとります。', level: '基本技' },
+                            { id: 'h3_2', name: '両膝掛け振動下り', tip: '大きな揺れから高い位置で手を離し、安定して着地します。', level: '基本技' },
+                            { id: 'h3_3', name: '横跳び越し下り', tip: '支持の姿勢から腰を高く上げ、両足をそろえて鉄棒の横を跳び越して下ります。', level: '発展技' }
+                        ]
+                    }
+                ]
+            },
+            extra: {
+                id: 'extra',
+                name: 'エクストラ：伝説の天空神殿',
+                themeColor: 'rose',
+                stages: [
+                    {
+                        id: 'extra_1',
+                        number: 1,
+                        title: '上がり技（最高難易度）',
+                        icon: '⚡',
+                        desc: '全身のバネと筋力を使って鉄棒の上へ一気に駆け上がろう！',
+                        skills: [
+                            { id: 'e1_1', name: 'えび上がり', tip: '両手で鉄棒を握ってぶら下がり、足を鉄棒の横または間から振り上げて、えびのように体を反らせた反動で一気に起き上がります。', level: '超難関' },
+                            { id: 'e1_2', name: 'けんすい逆上がり', tip: '地面をけらずにぶら下がった状態から、腕の力で体を引き上げて逆上がりをします。', level: '超難関' },
+                            { id: 'e1_3', name: 'け上がり', tip: '前へ大きく振れた反動を使い、足先を鉄棒に近づけてから一気に腰を伸ばして支持の姿勢になります。', level: '超難関' }
+                        ]
+                    },
+                    {
+                        id: 'extra_2',
+                        number: 2,
+                        title: '支持回転技（最高難易度）',
+                        icon: '🔥',
+                        desc: '息をのむ連続回転やダイナミックな大技にチャレンジ！',
+                        skills: [
+                            { id: 'e2_1', name: '連続だるま回り', tip: '膝をかかえたまま、体を離さずに何度も連続で回転し続けます。', level: '超難関' },
+                            { id: 'e2_2', name: 'プロペラ回り', tip: '両手または片手で体を支えながら、鉄棒の上でプロペラのように横向きに回転します。', level: '超難関' },
+                            { id: 'e2_3', name: '天国回り', tip: '順手で握って前へ回転し、膝で鉄棒をはさんだまま起き上がって支持の姿勢に戻ります。', level: '超難関' },
+                            { id: 'e2_4', name: '地ごく回り', tip: '逆手で握って後ろへ回転し、膝で鉄棒をはさんだまま体を起こして支持の姿勢に戻ります。', level: '超難関' },
+                            { id: 'e2_5', name: '後方浮き支持回転（ともえ）', tip: '後ろへ大きく振り上げた勢いで、体を鉄棒から浮かせてダイナミックに後ろへ1回転します。', level: '超難関' }
+                        ]
+                    },
+                    {
+                        id: 'extra_3',
+                        number: 3,
+                        title: '下り技（最高難易度）',
+                        icon: '🦅',
+                        desc: '空中で大きく体を広げて、最高にカッコいいフィニッシュを決めよう！',
+                        skills: [
+                            { id: 'e3_1', name: '飛行機跳び下り', tip: '支持の姿勢から前へ大きく体を振り出し、両手を広げて飛行機のように空中で姿勢を作って着地します。', level: '超難関' },
+                            { id: 'e3_2', name: '振り跳び下り', tip: '大きく前後に振れた勢いを使い、高い位置で鉄棒を離して遠くへ美しく着地します。', level: '超難関' }
+                        ]
+                    }
+                ]
+            }
+        };
+
+        // 状態管理変数
+        let currentCourseId = 'low';
+        let currentStageIndex = 0;
+        let hasSavedState = false;
+        let isStorageAvailable = true;
+        let progressData = {}; // { skillId: 0|1|2|3 }
+        let userProfile = {
+            grade: '1',
+            classNum: '1',
+            number: '1',
+            name: ''
+        };
+        let soundEnabled = true;
+        let sharedSynth = null;
+
+        // コーチの応援メッセージ集（5・6年漢字基準で定義し自動変換）
+        const COACH_INITIAL_MESSAGE = "ステージをえらんで、技にチャレンジしよう！できたらボタンをおしてね！";
+        const COACH_MESSAGES = {
+            0: "まずは「練習中」ボタンをおして、挑戦をはじめよう！",
+            1: "いいぞ！その調子！コツをつかんで「できた！」をめざそう！",
+            2: "やったね！クリアおめでとう！次は「完璧！」をめざせるかな？",
+            3: "すばらしい！！完璧マスターだ！次の技にもどんどん進もう！"
+        };
+
+        // 初期化処理
+        window.onload = function() {
+            initNumberDropdown();
+            loadAllData();
+            applyUrlParamsIfPresent();
+            applyProfileToUI();
+            // 前回開いていたコース・ステージの保存記録があればそこから再開、初回は学年に合わせる
+            const initialCourse = hasSavedState ? currentCourseId : getCourseByGrade(userProfile.grade);
+            selectCourse(initialCourse, !hasSavedState, true);
+        };
+
+        // iPad Safari / Chromebook等で画面離脱・タブ閉じ時にも最後の入力を確実に保存
+        window.addEventListener('pagehide', saveAllData);
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'hidden') {
+                saveAllData();
+            }
+        });
+
+        // 複数タブで開かれた場合のリアルタイム同期
+        window.addEventListener('storage', function(e) {
+            if (e.key && e.key.startsWith('tetsubo_adventure_v3_')) {
+                loadAllData();
+                applyProfileToUI();
+                renderAll();
+            }
+        });
+
+        // 1番〜40番のプルダウン選択肢を生成
+        function initNumberDropdown() {
+            const numSelect = document.getElementById('user-number');
+            if (!numSelect) return;
+            numSelect.innerHTML = '';
+            for (let i = 1; i <= 40; i++) {
+                const opt = document.createElement('option');
+                opt.value = String(i);
+                opt.id = `opt-num-${i}`;
+                opt.textContent = `${i}ばん`;
+                numSelect.appendChild(opt);
+            }
         }
-      }
 
-      // カード一覧描画（未登録時は待機カード表示）
-      const gridEl = document.getElementById('toolGrid');
-      if (data.tools.length === 0) {
-        gridEl.innerHTML = `
-          <div class="col-span-full bg-white/80 border-2 border-dashed border-slate-300 rounded-2xl p-10 text-center">
-            <div class="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-xl mx-auto mb-3">
-              <i class="fa-solid fa-folder-plus"></i>
-            </div>
-            <p class="font-bold text-slate-700 text-base tracking-wider">ツール未登録</p>
-            <p class="text-xs text-slate-500 mt-1">指定ツール順次追加予定</p>
-          </div>
-        `;
-      } else {
-        gridEl.innerHTML = data.tools.map(createCardHTML).join('');
-      }
-      // PCナビゲーション更新（体育サブページ選択時は「体育」タブをアクティブ維持）
-      const navTargetKey = pageKey.startsWith('taiiku_') ? 'taiiku' : pageKey;
-      document.querySelectorAll('.page-tab').forEach(btn => {
-        btn.className = 'page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition';
-      });
-      const activeNav = document.getElementById(`nav-${navTargetKey}`);
-      if (activeNav) {
-        activeNav.className = 'page-tab px-3 py-1.5 rounded-md font-bold bg-sky-600 text-white shadow-sm transition';
-      }
+        // 配布リンクにURLパラメータ（?grade=3&class=2&number=15等）がある場合に反映
+        function applyUrlParamsIfPresent() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const g = params.get('grade');
+                const c = params.get('class');
+                const n = params.get('number');
+                let updated = false;
 
-      // モバイルナビゲーション更新
-      document.querySelectorAll('.page-tab-mob').forEach(btn => {
-        btn.className = 'page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200';
-      });
-      const activeMob = document.getElementById(`mob-${navTargetKey}`);
-      if (activeMob) {
-        activeMob.className = 'page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white';
-      }
-    }
+                if (g && ['1', '2', '3', '4', '5', '6'].includes(g)) {
+                    userProfile.grade = g;
+                    hasSavedState = false;
+                    updated = true;
+                }
+                if (c && ['1', '2', '3', '4', '5'].includes(c)) {
+                    userProfile.classNum = c;
+                    updated = true;
+                }
+                if (n && Number(n) >= 1 && Number(n) <= 40) {
+                    userProfile.number = String(Number(n));
+                    updated = true;
+                }
+                if (updated) {
+                    saveAllData();
+                }
+            } catch (e) {
+                // URLパラメータ解析失敗時は無視
+            }
+        }
 
-    // ツール起動トースト通知＆別タブ起動
-    let toastTimer;
-    function openTool(title, url) {
-      if (url && url !== '#') {
-        window.open(url, '_blank', 'noopener,noreferrer');
-      }
-      const toast = document.getElementById('toast');
-      document.getElementById('toastTitle').textContent = `「${title}」起動`;
-      document.getElementById('toastDesc').textContent = `遷移先URL: ${url}`;
+        // YouTubeのお手本動画をブラウザの新しいタブで開く
+        function openYouTubeVideo(event) {
+            playSound('click');
+            const browserUrl = 'https://www.youtube.com/watch?v=xu-wqWLIhsg&feature=youtu.be';
+            try {
+                const win = window.open(browserUrl, '_blank', 'noopener,noreferrer');
+                if (win) {
+                    if (event) event.preventDefault();
+                    return false;
+                }
+            } catch (e) {
+                // window.openが制限された場合は通常のaタグ遷移にフォールバック
+            }
+            return true;
+        }
 
-      toast.classList.remove('translate-y-24', 'opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('translate-y-24', 'opacity-0');
-      }, 3000);
-    }
+        // 自動保存インジケーター表示の更新
+        function updateSaveStatusBadge() {
+            const statusEl = document.getElementById('save-status');
+            if (!statusEl) return;
+            const g = userProfile.grade;
+            if (isStorageAvailable) {
+                statusEl.textContent = `💾 ${formatByGrade('自動保存ずみ', g)}`;
+                statusEl.className = 'text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full flex items-center gap-1 transition-all';
+            } else {
+                statusEl.textContent = `⚠️ ${formatByGrade('一時保存中', g)}`;
+                statusEl.className = 'text-[11px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full flex items-center gap-1 transition-all';
+            }
+        }
 
-    // 作成ガイドモーダル開閉
-    function toggleGuideModal() {
-      const modal = document.getElementById('guideModal');
-      modal.classList.toggle('hidden');
-    }
+        // 選択中の学年に応じて画面全体のラベル漢字表記を更新
+        function updateKanjiLabelsByGrade() {
+            const g = userProfile.grade;
 
-    // 初期描画
-    window.addEventListener('DOMContentLoaded', () => {
-      switchPage('home');
-    });
-  </script>
+            // 組（1組〜5組）と番号（1番〜40番）の漢字切り替え（2年生以上で「組」「番」が漢字になる）
+            const kumiUnit = formatByGrade('組', g);
+            const banUnit = formatByGrade('番', g);
+            for (let c = 1; c <= 5; c++) {
+                const optC = document.getElementById(`opt-class-${c}`);
+                if (optC) optC.textContent = `${c}${kumiUnit}`;
+            }
+            for (let n = 1; n <= 40; n++) {
+                const optN = document.getElementById(`opt-num-${n}`);
+                if (optN) optN.textContent = `${n}${banUnit}`;
+            }
+
+            // ヘッダー・プロフィール・動画欄・タブ・凡例・モーダルの表記更新
+            const setText = (id, text) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = formatByGrade(text, g);
+            };
+
+            setText('header-subtitle', '小学校学習指導要領 準拠 チャレンジマップ');
+            setText('help-btn', '？あそびかた');
+            const profileLabel = document.getElementById('profile-label');
+            if (profileLabel) {
+                profileLabel.innerHTML = `<span>📛</span> ${formatByGrade('自分の情報', g)}`;
+            }
+            const nameInput = document.getElementById('user-name');
+            if (nameInput) {
+                nameInput.placeholder = formatByGrade('名前をかいてね', g);
+            }
+            updateSaveStatusBadge();
+
+            setText('export-btn-text', 'スプレッドシートに記録・保存');
+            const videoLabel = document.getElementById('video-section-label');
+            if (videoLabel) {
+                videoLabel.innerHTML = `<span>🎬</span> ${formatByGrade('お手本動画', g)}`;
+            }
+            setText('video-section-desc', '技のポイントを動画でたしかめよう！');
+            setText('youtube-btn-text', 'YouTubeで開く ↗');
+
+            setText('tab-low-text', '1・2年生コース');
+            setText('tab-mid-text', '3・4年生コース');
+            setText('tab-high-text', '5・6年生コース');
+            setText('tab-extra-text', 'エクストラコース');
+
+            setText('stage-stars-label', 'ステージ獲得スター');
+            setText('legend-1', '練習中 (⭐1)');
+            setText('legend-3', '完璧！ (⭐3)');
+            setText('reset-footer-btn', '記録をリセットする');
+            setText('export-modal-title', 'Googleスプレッドシートへの記録・保存');
+            setText('help-modal-title', 'あそびかた');
+            setText('reset-modal-title', '記録をリセットしますか？');
+            setText('coach-title', '体育の先生からのメッセージ');
+
+            const coachMsgEl = document.getElementById('coach-message');
+            if (coachMsgEl && coachMsgEl.dataset.custom !== '1') {
+                coachMsgEl.textContent = formatByGrade(COACH_INITIAL_MESSAGE, g);
+            }
+        }
+
+        // 学年から対応するコースIDを取得
+        function getCourseByGrade(grade) {
+            const g = Number(grade);
+            if (g <= 2) return 'low';
+            if (g <= 4) return 'mid';
+            return 'high';
+        }
+
+        // ローカルストレージから全記録・プロフィールを読み込む
+        function loadAllData() {
+            try {
+                // ストレージ書き込みテスト（学校端末の制限・プライベートブラウズ検知）
+                localStorage.setItem('__tetsubo_test__', '1');
+                localStorage.removeItem('__tetsubo_test__');
+                isStorageAvailable = true;
+
+                const savedProgress = localStorage.getItem('tetsubo_adventure_v3_progress');
+                if (savedProgress) {
+                    const parsed = JSON.parse(savedProgress);
+                    if (parsed && typeof parsed === 'object') progressData = parsed;
+                } else {
+                    const oldProgress = localStorage.getItem('tetsubo_adventure_v2');
+                    if (oldProgress) progressData = JSON.parse(oldProgress);
+                }
+
+                const savedProfile = localStorage.getItem('tetsubo_adventure_v3_profile');
+                if (savedProfile) {
+                    userProfile = { ...userProfile, ...JSON.parse(savedProfile) };
+                }
+
+                const savedState = localStorage.getItem('tetsubo_adventure_v3_state');
+                if (savedState) {
+                    const st = JSON.parse(savedState);
+                    if (st.currentCourseId && CURRICULUM_DATA[st.currentCourseId]) {
+                        currentCourseId = st.currentCourseId;
+                        hasSavedState = true;
+                    }
+                    if (typeof st.currentStageIndex === 'number' && st.currentStageIndex >= 0 && st.currentStageIndex <= 2) {
+                        currentStageIndex = st.currentStageIndex;
+                    }
+                }
+            } catch (e) {
+                isStorageAvailable = false;
+                console.warn("ローカルストレージ利用不可:", e);
+            }
+        }
+
+        // プロフィール情報をUIに反映
+        function applyProfileToUI() {
+            document.getElementById('user-grade').value = userProfile.grade;
+            document.getElementById('user-class').value = userProfile.classNum;
+            document.getElementById('user-number').value = userProfile.number;
+            document.getElementById('user-name').value = userProfile.name;
+            updateKanjiLabelsByGrade();
+        }
+
+        // プロフィール変更時の処理と自動保存
+        function handleProfileChange() {
+            const prevGrade = userProfile.grade;
+            userProfile.grade = document.getElementById('user-grade').value;
+            userProfile.classNum = document.getElementById('user-class').value;
+            userProfile.number = document.getElementById('user-number').value;
+            userProfile.name = document.getElementById('user-name').value;
+
+            saveAllData();
+            updateKanjiLabelsByGrade();
+
+            // 学年を変更した場合は該当学年のコースタブへ自動切り替え
+            if (prevGrade !== userProfile.grade) {
+                const targetCourse = getCourseByGrade(userProfile.grade);
+                selectCourse(targetCourse, true);
+            } else {
+                renderAll();
+            }
+        }
+
+        // 全データ（プロフィール・技達成度・現在位置）を自動保存
+        function saveAllData() {
+            try {
+                localStorage.setItem('tetsubo_adventure_v3_progress', JSON.stringify(progressData));
+                localStorage.setItem('tetsubo_adventure_v3_profile', JSON.stringify(userProfile));
+                localStorage.setItem('tetsubo_adventure_v3_state', JSON.stringify({
+                    currentCourseId,
+                    currentStageIndex,
+                    updatedAt: new Date().toISOString()
+                }));
+                isStorageAvailable = true;
+            } catch (e) {
+                isStorageAvailable = false;
+                console.warn("データ保存エラー:", e);
+            }
+
+            // 自動保存インジケーターのフィードバック
+            updateSaveStatusBadge();
+            const statusEl = document.getElementById('save-status');
+            if (statusEl && isStorageAvailable) {
+                statusEl.classList.add('scale-105', 'bg-emerald-200');
+                setTimeout(() => {
+                    statusEl.classList.remove('scale-105', 'bg-emerald-200');
+                }, 300);
+            }
+        }
+
+        // 音声ON/OFF切り替え
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            icon.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        // Tone.jsを使った効果音再生（連続タップでも安全に動作する再利用設計）
+        function playSound(type) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (!sharedSynth) {
+                    sharedSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.01, decay: 0.1, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                }
+
+                if (type === 'click') {
+                    sharedSynth.triggerAttackRelease('C5', '16n');
+                } else if (type === 'practice') {
+                    sharedSynth.triggerAttackRelease('E5', '16n');
+                } else if (type === 'clear') {
+                    sharedSynth.triggerAttackRelease('C5', '16n');
+                    setTimeout(() => sharedSynth.triggerAttackRelease('G5', '8n'), 90);
+                } else if (type === 'perfect') {
+                    sharedSynth.triggerAttackRelease('C5', '16n');
+                    setTimeout(() => sharedSynth.triggerAttackRelease('E5', '16n'), 80);
+                    setTimeout(() => sharedSynth.triggerAttackRelease('G5', '16n'), 160);
+                    setTimeout(() => sharedSynth.triggerAttackRelease('C6', '4n'), 240);
+                }
+            } catch (e) {
+                // 音声再生ブロック時は無視
+            }
+        }
+
+        // 学年コース選択
+        function selectCourse(courseId, resetStage = true, silent = false) {
+            if (!CURRICULUM_DATA[courseId]) courseId = 'low';
+            currentCourseId = courseId;
+            if (resetStage) {
+                currentStageIndex = 0;
+            }
+            saveAllData();
+
+            // タブのスタイル更新
+            document.querySelectorAll('.course-tab').forEach(tab => {
+                tab.classList.remove('bg-sky-600', 'bg-rose-600', 'text-white', 'border-sky-700', 'border-rose-700', 'scale-105');
+                tab.classList.add('bg-white', 'text-slate-600', 'border-slate-200', 'hover:bg-sky-100');
+            });
+            const activeTab = document.getElementById(`tab-${courseId}`);
+            if (activeTab) {
+                activeTab.classList.remove('bg-white', 'text-slate-600', 'border-slate-200', 'hover:bg-sky-100');
+                if (courseId === 'extra') {
+                    activeTab.classList.add('bg-rose-600', 'text-white', 'border-rose-700');
+                } else {
+                    activeTab.classList.add('bg-sky-600', 'text-white', 'border-sky-700');
+                }
+            }
+
+            // 高学年用スペシャルボックスの表示制御
+            const comboBox = document.getElementById('combo-challenge-box');
+            if (courseId === 'high') {
+                comboBox.classList.remove('hidden');
+            } else {
+                comboBox.classList.add('hidden');
+            }
+
+            if (resetStage && !silent) playSound('click');
+            renderAll();
+        }
+
+        // ステージ選択
+        function selectStage(index) {
+            currentStageIndex = index;
+            saveAllData();
+            playSound('click');
+            renderAll();
+        }
+
+        // 技の評価更新（3段階評価 + 未挑戦）
+        function setSkillStatus(skillId, level) {
+            const g = userProfile.grade;
+            const prevLevel = progressData[skillId] || 0;
+            // 同じボタンを押した場合は0（未挑戦）に戻すトグル操作も可能に
+            const newLevel = (prevLevel === level) ? 0 : level;
+            progressData[skillId] = newLevel;
+            saveAllData();
+
+            // 効果音とエフェクト
+            if (newLevel === 1) {
+                playSound('practice');
+            } else if (newLevel === 2) {
+                playSound('clear');
+                triggerSmallConfetti();
+            } else if (newLevel === 3) {
+                playSound('perfect');
+                triggerBigConfetti();
+            } else {
+                playSound('click');
+            }
+
+            // コーチのメッセージ更新（学年に応じた漢字変換を適用）
+            const coachMsgEl = document.getElementById('coach-message');
+            if (coachMsgEl) {
+                coachMsgEl.dataset.custom = '1';
+                coachMsgEl.textContent = formatByGrade(COACH_MESSAGES[newLevel], g);
+            }
+
+            // ステージ全技クリア判定（すべてレベル2以上になった瞬間）
+            const course = CURRICULUM_DATA[currentCourseId];
+            const stage = course.stages[currentStageIndex];
+            const isStageClearedNow = stage.skills.every(s => (progressData[s.id] || 0) >= 2);
+            if (isStageClearedNow && newLevel >= 2 && prevLevel < 2) {
+                showCelebrationToast(`「${formatByGrade(stage.title, g)}」ステージクリア！おめでとう！`);
+            }
+
+            renderAll();
+        }
+
+        // 全体再描画
+        function renderAll() {
+            updateGlobalStats();
+            renderAdventureMap();
+            renderStageSkills();
+        }
+
+        // 全体のスター数・称号ランク更新
+        function updateGlobalStats() {
+            const g = userProfile.grade;
+            let totalStars = 0;
+            let maxStars = 0;
+
+            Object.values(CURRICULUM_DATA).forEach(course => {
+                course.stages.forEach(stage => {
+                    stage.skills.forEach(skill => {
+                        maxStars += 3;
+                        totalStars += (progressData[skill.id] || 0);
+                    });
+                });
+            });
+
+            document.getElementById('total-stars').textContent = totalStars;
+            document.getElementById('max-stars').textContent = maxStars;
+
+            // スター数に応じた称号ランク更新
+            const rankIcon = document.getElementById('rank-icon');
+            const rankTitle = document.getElementById('rank-title');
+            if (totalStars === 0) {
+                rankIcon.textContent = '🌱';
+                rankTitle.textContent = formatByGrade('てつぼうみならい', g);
+            } else if (totalStars < 15) {
+                rankIcon.textContent = '🏃';
+                rankTitle.textContent = formatByGrade('かけだしチャレンジャー', g);
+            } else if (totalStars < 35) {
+                rankIcon.textContent = '🤸';
+                rankTitle.textContent = formatByGrade('てつぼう名人', g);
+            } else if (totalStars < 70) {
+                rankIcon.textContent = '🏅';
+                rankTitle.textContent = formatByGrade('くるくるマスター', g);
+            } else if (totalStars < 95) {
+                rankIcon.textContent = '👑';
+                rankTitle.textContent = formatByGrade('てつぼうグランドマスター', g);
+            } else {
+                rankIcon.textContent = '🐉';
+                rankTitle.textContent = formatByGrade('伝説のてつぼうレジェンド', g);
+            }
+        }
+
+        // 冒険マップの描画
+        function renderAdventureMap() {
+            const g = userProfile.grade;
+            const course = CURRICULUM_DATA[currentCourseId];
+            document.getElementById('map-course-name').textContent = formatByGrade(course.name, g);
+
+            // コース全体の進捗率計算
+            let courseStars = 0;
+            let courseMaxStars = 0;
+            course.stages.forEach(st => {
+                st.skills.forEach(sk => {
+                    courseMaxStars += 3;
+                    courseStars += (progressData[sk.id] || 0);
+                });
+            });
+            const percent = Math.round((courseStars / courseMaxStars) * 100);
+            document.getElementById('course-progress-text').textContent = `${percent}% クリア`;
+            document.getElementById('course-progress-bar').style.width = `${percent}%`;
+
+            // マップノード生成（下から上へ登っていく冒険ルート）
+            const container = document.getElementById('adventure-map-container');
+            const stages = course.stages;
+
+            // ステージごとのクリア状況判定
+            const stageStatuses = stages.map(st => {
+                const earned = st.skills.reduce((sum, sk) => sum + (progressData[sk.id] || 0), 0);
+                const max = st.skills.length * 3;
+                const cleared = st.skills.every(sk => (progressData[sk.id] || 0) >= 2);
+                const perfect = st.skills.every(sk => (progressData[sk.id] || 0) === 3);
+                return { earned, max, cleared, perfect };
+            });
+
+            // 3ステージをジグザグ配置（Stage 3(上) -> Stage 2(中) -> Stage 1(下)）
+            container.innerHTML = `
+                <div class="relative py-2 flex flex-col gap-6">
+                    <!-- ゴールフラッグ -->
+                    <div class="flex items-center justify-center gap-2 bg-amber-100 border-2 border-amber-400 rounded-full py-1 px-4 mx-auto shadow-sm">
+                        <span class="text-xl">${stageStatuses.every(s => s.cleared) ? '🏆' : '🚩'}</span>
+                        <span class="text-xs font-extrabold text-amber-900">
+                            ${stageStatuses.every(s => s.cleared) ? formatByGrade('コース完全制覇！おめでとう！', g) : formatByGrade('ゴールめざして進もう！', g)}
+                        </span>
+                    </div>
+
+                    <!-- ステージ3 (上段・右寄り) -->
+                    ${renderMapNodeHTML(stages[2], 2, stageStatuses[2], 'self-end mr-2 sm:mr-4')}
+
+                    <!-- 道2→3 -->
+                    <div class="h-6 flex justify-center items-center -my-3 pointer-events-none">
+                        <div class="w-1.5 h-full border-l-4 border-dashed ${stageStatuses[1].cleared ? 'border-amber-400' : 'border-slate-300'}"></div>
+                    </div>
+
+                    <!-- ステージ2 (中段・左寄り) -->
+                    ${renderMapNodeHTML(stages[1], 1, stageStatuses[1], 'self-start ml-2 sm:ml-4')}
+
+                    <!-- 道1→2 -->
+                    <div class="h-6 flex justify-center items-center -my-3 pointer-events-none">
+                        <div class="w-1.5 h-full border-l-4 border-dashed ${stageStatuses[0].cleared ? 'border-amber-400' : 'border-slate-300'}"></div>
+                    </div>
+
+                    <!-- ステージ1 (下段・中央スタート) -->
+                    ${renderMapNodeHTML(stages[0], 0, stageStatuses[0], 'self-center')}
+                </div>
+            `;
+        }
+
+        // マップ上の各ステージボタンHTML生成
+        function renderMapNodeHTML(stage, index, status, alignClass) {
+            const g = userProfile.grade;
+            const isSelected = (index === currentStageIndex);
+            let bgStyle = 'bg-white border-slate-300 text-slate-700';
+            let badgeHTML = '';
+
+            if (status.perfect) {
+                bgStyle = 'bg-gradient-to-br from-amber-100 to-yellow-200 border-amber-500 text-amber-950';
+                badgeHTML = `<span class="absolute -top-3 -right-2 bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">👑 ${formatByGrade('完璧!', g)}</span>`;
+            } else if (status.cleared) {
+                bgStyle = 'bg-gradient-to-br from-sky-100 to-emerald-100 border-emerald-500 text-emerald-950';
+                badgeHTML = '<span class="absolute -top-3 -right-2 bg-emerald-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow">⭕ クリア!</span>';
+            } else if (status.earned > 0) {
+                bgStyle = 'bg-amber-50 border-amber-400 text-slate-800';
+            }
+
+            const selectedRing = isSelected ? 'ring-4 ring-sky-400 scale-105 shadow-xl' : 'hover:scale-102 shadow-md opacity-90 hover:opacity-100';
+            const playerMarker = isSelected ? '<div class="absolute -left-4 top-1/2 -translate-y-1/2 text-2xl animate-bounce-slow drop-shadow" title="いまここ！">🏃</div>' : '';
+
+            return `
+                <button onclick="selectStage(${index})" class="${alignClass} relative w-[85%] max-w-[260px] p-3 rounded-2xl border-4 ${bgStyle} ${selectedRing} transition-all duration-200 text-left flex items-center gap-3 cursor-pointer">
+                    ${playerMarker}
+                    ${badgeHTML}
+                    <div class="w-11 h-11 rounded-xl bg-white/80 border border-slate-200 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                        ${stage.icon}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[11px] font-extrabold text-sky-700">STAGE ${stage.number}</div>
+                        <div class="text-xs sm:text-sm font-extrabold truncate">${formatByGrade(stage.title, g)}</div>
+                        <div class="text-[11px] font-bold text-slate-500 mt-0.5">
+                            ⭐ ${status.earned} / ${status.max}
+                        </div>
+                    </div>
+                </button>
+            `;
+        }
+
+        // 選択中ステージの技チェックリスト描画
+        function renderStageSkills() {
+            const g = userProfile.grade;
+            const course = CURRICULUM_DATA[currentCourseId];
+            const stage = course.stages[currentStageIndex];
+
+            document.getElementById('stage-badge').textContent = `STAGE ${stage.number}（${course.name.split('：')[0]}）`;
+            document.getElementById('stage-title').textContent = `${stage.icon} ${formatByGrade(stage.title, g)}`;
+            document.getElementById('stage-desc').textContent = formatByGrade(stage.desc, g);
+
+            let stageStars = 0;
+            const stageMaxStars = stage.skills.length * 3;
+            stage.skills.forEach(s => {
+                stageStars += (progressData[s.id] || 0);
+            });
+            document.getElementById('stage-stars').textContent = stageStars;
+            document.getElementById('stage-max-stars').textContent = stageMaxStars;
+
+            const listContainer = document.getElementById('skills-list');
+            listContainer.innerHTML = stage.skills.map((skill) => {
+                const status = progressData[skill.id] || 0;
+
+                // レベルバッジ（基本技 / 発展技 / 運動遊び / 超難関）
+                let levelBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
+                if (skill.level === '発展技') {
+                    levelBadgeClass = 'bg-purple-100 text-purple-800 border-purple-300';
+                } else if (skill.level === '運動遊び') {
+                    levelBadgeClass = 'bg-amber-100 text-amber-800 border-amber-300';
+                } else if (skill.level === '超難関') {
+                    levelBadgeClass = 'bg-rose-100 text-rose-800 border-rose-400';
+                }
+
+                // カード全体の枠線色
+                let cardBorder = 'border-slate-200 bg-white';
+                if (status === 1) cardBorder = 'border-amber-300 bg-amber-50/30';
+                if (status === 2) cardBorder = 'border-sky-400 bg-sky-50/40';
+                if (status === 3) cardBorder = 'border-rose-400 bg-rose-50/40';
+
+                const displayLevel = formatByGrade(skill.level, g);
+                const displayName = formatByGrade(skill.name, g);
+                const displayTip = formatByGrade(skill.tip, g);
+                const labelPractice = formatByGrade('練習', g);
+                const labelPerfect = formatByGrade('完璧', g);
+
+                return `
+                    <div class="rounded-2xl border-2 ${cardBorder} p-3.5 sm:p-4 transition-all shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <!-- 技名と学習指導要領に基づく技の解説 -->
+                        <div class="flex-1">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-xs font-extrabold px-2 py-0.5 rounded-md border ${levelBadgeClass}">
+                                    ${displayLevel}
+                                </span>
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-800">
+                                    ${displayName}
+                                </h3>
+                            </div>
+                            <p class="text-xs text-slate-600 flex items-start gap-1 leading-relaxed">
+                                <span class="text-sky-600 font-bold shrink-0">📘どんな技？：</span>
+                                <span>${displayTip}</span>
+                            </p>
+                        </div>
+
+                        <!-- 3段階評価アクションボタン（タブレットで押しやすい大きめサイズ） -->
+                        <div class="grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
+                            <!-- 1: 練習中 -->
+                            <button onclick="setSkillStatus('${skill.id}', 1)"
+                                class="py-2 px-2.5 sm:px-3 rounded-xl font-extrabold text-xs flex flex-col items-center justify-center gap-0.5 border-2 transition active:scale-95 ${
+                                    status === 1
+                                    ? 'bg-amber-400 border-amber-500 text-slate-900 shadow-md stamp-animate'
+                                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-amber-50 hover:border-amber-300'
+                                }">
+                                <span class="text-base sm:text-lg">🔥</span>
+                                <span>${labelPractice}</span>
+                            </button>
+
+                            <!-- 2: できた！ -->
+                            <button onclick="setSkillStatus('${skill.id}', 2)"
+                                class="py-2 px-2.5 sm:px-3 rounded-xl font-extrabold text-xs flex flex-col items-center justify-center gap-0.5 border-2 transition active:scale-95 ${
+                                    status === 2
+                                    ? 'bg-sky-500 border-sky-600 text-white shadow-md stamp-animate'
+                                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-sky-50 hover:border-sky-300'
+                                }">
+                                <span class="text-base sm:text-lg">⭕</span>
+                                <span>できた！</span>
+                            </button>
+
+                            <!-- 3: 完璧！ -->
+                            <button onclick="setSkillStatus('${skill.id}', 3)"
+                                class="py-2 px-2.5 sm:px-3 rounded-xl font-extrabold text-xs flex flex-col items-center justify-center gap-0.5 border-2 transition active:scale-95 ${
+                                    status === 3
+                                    ? 'bg-rose-500 border-rose-600 text-white shadow-md stamp-animate'
+                                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-rose-50 hover:border-rose-300'
+                                }">
+                                <span class="text-base sm:text-lg">👑</span>
+                                <span>${labelPerfect}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Googleスプレッドシート記録用モーダルを開く
+        function openExportModal() {
+            const g = userProfile.grade;
+            const c = userProfile.classNum;
+            const n = userProfile.number;
+            const name = userProfile.name.trim() || formatByGrade('（名前未入力）', g);
+            const totalStars = document.getElementById('total-stars').textContent;
+            const maxStars = document.getElementById('max-stars').textContent;
+            const rankTitle = document.getElementById('rank-title').textContent;
+
+            document.getElementById('export-user-summary').textContent = `${g}年 ${c}${formatByGrade('組', g)} ${n}${formatByGrade('番', g)}　${name}`;
+            document.getElementById('export-score-summary').textContent = `${formatByGrade('獲得', g)}スター：${totalStars} / ${maxStars} ｜ ${formatByGrade('称号', g)}：${rankTitle}`;
+            document.getElementById('copy-sheet-btn-text').textContent = formatByGrade('記録をコピーする', g);
+
+            openModal('export-modal');
+        }
+
+        // スプレッドシート出力用の二次元配列データを構築
+        function buildSpreadsheetRows() {
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const g = userProfile.grade;
+            const c = userProfile.classNum;
+            const n = userProfile.number;
+            const name = userProfile.name.trim() || '未入力';
+            const rankTitle = document.getElementById('rank-title').textContent;
+            const totalStars = document.getElementById('total-stars').textContent;
+
+            const statusLabels = ['未挑戦', '練習中 (★1)', 'できた！ (★2)', '完璧！ (★3)'];
+
+            const rows = [
+                ['記録日時', '学年', '組', '番号', '名前', '獲得スター合計', '称号ランク', 'コース', '分類（ステージ）', '技区分', '技名', '達成状況', '獲得スター']
+            ];
+
+            Object.values(CURRICULUM_DATA).forEach(course => {
+                course.stages.forEach(stage => {
+                    stage.skills.forEach(skill => {
+                        const score = progressData[skill.id] || 0;
+                        rows.push([
+                            dateStr,
+                            `${g}年`,
+                            `${c}組`,
+                            `${n}番`,
+                            name,
+                            totalStars,
+                            rankTitle,
+                            course.name,
+                            stage.title,
+                            skill.level,
+                            skill.name,
+                            statusLabels[score],
+                            String(score)
+                        ]);
+                    });
+                });
+            });
+
+            return rows;
+        }
+
+        // CSVファイルとしてダウンロード（UTF-8 BOM付きでGoogleスプレッドシート・Excel文字化け防止）
+        function downloadSpreadsheetCSV() {
+            const g = userProfile.grade;
+            const rows = buildSpreadsheetRows();
+            const csvContent = rows.map(row =>
+                row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+            ).join('\r\n');
+
+            const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+            const blob = new Blob([bom, csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const c = userProfile.classNum;
+            const n = userProfile.number;
+            const safeName = (userProfile.name.trim() || 'なまえなし').replace(/[\\/:*?"<>|]/g, '_');
+            const filename = `鉄棒記録_${g}年${c}組${n}番_${safeName}.csv`;
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            playSound('clear');
+            showCelebrationToast(formatByGrade('スプレッドシート用ファイルをダウンロードしました！', g));
+        }
+
+        // Googleスプレッドシートに直接貼り付け可能なTSV形式でクリップボードへコピー
+        function copyForSpreadsheet() {
+            const g = userProfile.grade;
+            const rows = buildSpreadsheetRows();
+            const tsvContent = rows.map(row => row.join('\t')).join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = tsvContent;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                playSound('clear');
+                document.getElementById('copy-sheet-btn-text').textContent = 'コピーしました！';
+                showCelebrationToast(formatByGrade('コピー完了！Googleスプレッドシートに貼り付けてね！', g));
+            } catch (err) {
+                console.error('コピー失敗:', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // お祝い紙吹雪エフェクト（小）
+        function triggerSmallConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 35,
+                    spread: 55,
+                    origin: { y: 0.7 }
+                });
+            }
+        }
+
+        // お祝い紙吹雪エフェクト（大）
+        function triggerBigConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // クリア通知トースト表示
+        function showCelebrationToast(text) {
+            const toast = document.getElementById('celebration-toast');
+            document.getElementById('celebration-text').textContent = text;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3500);
+        }
+
+        // モーダル制御
+        function openModal(id) {
+            playSound('click');
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            playSound('click');
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        // 全データリセット
+        function resetAllProgress() {
+            progressData = {};
+            saveAllData();
+            closeModal('reset-modal');
+            const coachMsgEl = document.getElementById('coach-message');
+            if (coachMsgEl) {
+                coachMsgEl.dataset.custom = '1';
+                coachMsgEl.textContent = formatByGrade("記録をリセットしたよ！また最初から挑戦しよう！", userProfile.grade);
+            }
+            renderAll();
+        }
+    </script>
 </body>
 </html>
