@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学習デジタルライブラリ - Googleサイト プレビュー</title>
+  <!-- Tailwind CSS の読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (BIZ UDPGothic & Inter) の読み込み：児童にも読みやすいユニバーサルデザインフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome (アイコン表示用) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body {
+      font-family: 'BIZ UDPGothic', 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(14, 165, 233, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(14, 165, 233, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(14, 165, 233, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: #0F172A;
+    }
+    /* ヘッダーのデジタル・サイバーグリッド背景 */
+    .header-pattern {
+      background: linear-gradient(135deg, #0369A1 0%, #0284C7 55%, #0EA5E9 100%);
+      background-image: 
+        linear-gradient(135deg, rgba(3, 105, 161, 0.92) 0%, rgba(14, 165, 233, 0.88) 100%),
+        linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+      background-size: 100% 100%, 20px 20px, 20px 20px;
+      box-shadow: 0 4px 20px rgba(2, 132, 199, 0.18);
+    }
+    /* ホワイト・デジタルカード */
+    .tool-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-3px);
+      background: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14), 0 0 0 1px rgba(14, 165, 233, 0.3);
+      border-color: #0EA5E9;
+    }
+    .tool-card:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- 上部ナビゲーションバー（Googleサイト・ホワイトデジタルヘッダー再現） -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3 shadow-sm">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- サイトロゴ -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25">
+          <i class="fa-solid fa-microchip text-lg"></i>
+        </div>
+        <div>
+          <span class="text-xs text-sky-600 font-bold tracking-wider block leading-none mb-0.5">ICTポータル</span>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-wider">学習デジタルライブラリ</h1>
+        </div>
+      </div>
+
+      <!-- ページ切り替え＆ガイドボタン -->
+      <div class="flex items-center gap-2 sm:gap-3 text-sm">
+        <div class="hidden lg:flex items-center gap-1 bg-slate-100 border border-slate-200 p-1 rounded-lg">
+          <button onclick="switchPage('home')" id="nav-home" class="page-tab px-3 py-1.5 rounded-md font-bold bg-sky-600 text-white shadow-sm transition">ホーム</button>
+          <button onclick="switchPage('kokugo')" id="nav-kokugo" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">国語</button>
+          <button onclick="switchPage('sansu')" id="nav-sansu" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">算数</button>
+          <button onclick="switchPage('rika')" id="nav-rika" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">理科</button>
+          <button onclick="switchPage('shakai')" id="nav-shakai" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">社会</button>
+          <button onclick="switchPage('taiiku')" id="nav-taiiku" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">体育</button>
+          <button onclick="switchPage('other')" id="nav-other" class="page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition">他教科・共通</button>
+        </div>
+
+        <!-- 教員向け：Googleサイト作成ガイド表示ボタン -->
+        <button onclick="toggleGuideModal()" class="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-lg shadow-sm transition text-xs sm:text-sm cursor-pointer">
+          <i class="fa-solid fa-wand-magic-sparkles text-sky-400"></i>
+          <span>Googleサイト再現ガイド</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- モバイル・タブレット用 教科ページ切り替えバー -->
+    <div class="flex lg:hidden items-center gap-1.5 mt-3 overflow-x-auto pb-1">
+      <button onclick="switchPage('home')" id="mob-home" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white">ホーム</button>
+      <button onclick="switchPage('kokugo')" id="mob-kokugo" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">国語</button>
+      <button onclick="switchPage('sansu')" id="mob-sansu" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">算数</button>
+      <button onclick="switchPage('rika')" id="mob-rika" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">理科</button>
+      <button onclick="switchPage('shakai')" id="mob-shakai" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">社会</button>
+      <button onclick="switchPage('taiiku')" id="mob-taiiku" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">体育</button>
+      <button onclick="switchPage('other')" id="mob-other" class="page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">他教科・共通</button>
+    </div>
+  </nav>
+
+  <!-- コンパクト・デジタルヘッダー -->
+  <header class="header-pattern text-white py-7 sm:py-9 px-4 sm:px-8 border-b-4 border-sky-300 relative overflow-hidden">
+    <div class="max-w-5xl mx-auto relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded bg-white/15 border border-white/30 text-white text-xs font-bold tracking-widest mb-2">
+          <span class="w-2 h-2 rounded-full bg-cyan-300 animate-pulse"></span>
+          <span>DIGITAL LEARNING PORTAL</span>
+        </div>
+        <h2 id="pageTitle" class="text-2xl sm:text-3xl font-bold tracking-wider text-white drop-shadow-sm">学習デジタルライブラリ</h2>
+        <p id="pageSubtitle" class="text-sky-100 text-sm sm:text-base mt-1 tracking-wide">使用アプリ・教科選択</p>
+      </div>
+      <div class="hidden sm:flex items-center gap-3 text-white text-xs font-mono border border-white/25 bg-sky-950/25 backdrop-blur-sm px-4 py-2.5 rounded-xl">
+        <i class="fa-solid fa-network-wired text-cyan-200 text-lg"></i>
+        <div>
+          <div class="font-bold">ICT学習環境</div>
+          <div class="text-sky-100">全学年共通・即時起動</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツエリア -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-8 space-y-9">
+
+    <!-- ホーム画面専用：教科一覧カード -->
+    <section id="subjectLinksSection">
+      <div class="flex items-center gap-2.5 mb-4">
+        <span class="w-1.5 h-6 bg-sky-500 rounded-full"></span>
+        <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-wider">教科一覧</h3>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+        <button onclick="switchPage('kokugo')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-lg"><i class="fa-solid fa-book"></i></div>
+          <span class="font-bold text-slate-800 tracking-wider">国語</span>
+        </button>
+        <button onclick="switchPage('sansu')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-lg"><i class="fa-solid fa-calculator"></i></div>
+          <span class="font-bold text-slate-800 tracking-wider">算数</span>
+        </button>
+        <button onclick="switchPage('rika')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-flask"></i></div>
+          <span class="font-bold text-slate-800 tracking-wider">理科</span>
+        </button>
+        <button onclick="switchPage('shakai')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-earth-asia"></i></div>
+          <span class="font-bold text-slate-800 tracking-wider">社会</span>
+        </button>
+        <button onclick="switchPage('taiiku')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center text-lg"><i class="fa-solid fa-person-running"></i></div>
+          <span class="font-bold text-slate-800 tracking-wider">体育</span>
+        </button>
+        <button onclick="switchPage('other')" class="tool-card rounded-xl p-4 flex flex-col items-center justify-center gap-2.5 cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-purple-50 border border-purple-200 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-shapes"></i></div>
+          <span class="font-bold text-slate-800 tracking-wider">他教科・共通</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 体育ページ専用：領域別サブページ一覧（器械運動・陸上運動・ボール運動） -->
+    <section id="taiikuSubSection" class="hidden">
+      <div class="flex items-center justify-between gap-2.5 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-orange-500 rounded-full"></span>
+          <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-wider">体育領域別ページ</h3>
+        </div>
+        <button onclick="switchPage('taiiku')" id="backToTaiikuBtn" class="hidden inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>体育共通ツール</span>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <button onclick="switchPage('taiiku_karada')" id="sub-taiiku_karada" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-heart-pulse"></i></div>
+          <div>
+            <span class="font-bold text-slate-800 tracking-wider block">体つくり運動</span>
+            <span class="text-xs text-slate-500">体ほぐし・多様な動き</span>
+          </div>
+        </button>
+        <button onclick="switchPage('taiiku_kikai')" id="sub-taiiku_kikai" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
+          <div class="w-11 h-11 rounded-xl bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-medal"></i></div>
+          <div>
+            <span class="font-bold text-slate-800 tracking-wider block">器械運動</span>
+            <span class="text-xs text-slate-500">マット・跳箱・鉄棒</span>
+          </div>
+        </button>
+        <button onclick="switchPage('taiiku_rikujo')" id="sub-taiiku_rikujo" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-stopwatch"></i></div>
+          <div>
+            <span class="font-bold text-slate-800 tracking-wider block">陸上運動</span>
+            <span class="text-xs text-slate-500">走運動・跳躍運動</span>
+          </div>
+        </button>
+        <button onclick="switchPage('taiiku_ball')" id="sub-taiiku_ball" class="taiiku-sub-btn tool-card rounded-xl p-4 flex items-center gap-3.5 cursor-pointer text-left">
+          <div class="w-11 h-11 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-basketball"></i></div>
+          <div>
+            <span class="font-bold text-slate-800 tracking-wider block">ボール運動</span>
+            <span class="text-xs text-slate-500">ゴール・ネット・ベースボール型</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ツール一覧エリア（各ページ共通グリッド） -->
+    <section>
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-1.5 h-6 bg-sky-600 rounded-full"></span>
+          <h3 id="gridHeading" class="text-lg sm:text-xl font-bold text-slate-800 tracking-wider">基本 Googleアプリ</h3>
+        </div>
+        <span class="text-xs text-sky-700 font-bold border border-sky-200 bg-sky-50 px-2.5 py-1 rounded-md">選択起動</span>
+      </div>
+
+      <!-- 4列グリッド -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" id="toolGrid">
+        <!-- JS描画 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 px-4 text-center text-xs text-slate-500">
+    <p class="font-bold text-slate-700 tracking-wider">学習デジタルライブラリ</p>
+  </footer>
+
+  <!-- クリック時トースト通知 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 border border-sky-400/50 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm max-w-sm">
+    <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center shrink-0">
+      <i class="fa-solid fa-up-right-from-square"></i>
+    </div>
+    <div>
+      <p id="toastTitle" class="font-bold text-sky-300">アプリ起動</p>
+      <p id="toastDesc" class="text-xs text-slate-300">設定URL遷移</p>
+    </div>
+  </div>
+
+  <!-- 教員向け：Googleサイト再現ガイド モーダル -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div class="sticky top-0 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+          </span>
+          <h3 class="text-lg font-bold text-slate-900">Googleサイト ホワイトデジタル設定手順</h3>
+        </div>
+        <button onclick="toggleGuideModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6 text-sm text-slate-700 leading-relaxed">
+        <!-- ステップ1 -->
+        <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-200">
+          <h4 class="font-bold text-sky-900 text-base mb-2">1. テーマ・カラーコード設定</h4>
+          <p class="mb-2">右メニュー<strong>「テーマ」</strong>内<strong>「ビジョン」</strong>選択後、下記カラーコード入力。</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2">
+            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
+              <span class="w-6 h-6 rounded bg-[#0284C7] shrink-0"></span>
+              <div>
+                <div class="text-xs text-slate-500">メイン色</div>
+                <code class="font-bold text-xs text-sky-700 select-all">#0284C7</code>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
+              <span class="w-6 h-6 rounded bg-[#0EA5E9] shrink-0"></span>
+              <div>
+                <div class="text-xs text-slate-500">アクセント色</div>
+                <code class="font-bold text-xs text-sky-700 select-all">#0EA5E9</code>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white p-2 rounded-lg border border-slate-200">
+              <span class="w-6 h-6 rounded bg-[#F8FAFC] border border-slate-300 shrink-0"></span>
+              <div>
+                <div class="text-xs text-slate-500">ベース背景色</div>
+                <code class="font-bold text-xs text-sky-700 select-all">#F8FAFC</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ステップ2 -->
+        <div>
+          <h4 class="font-bold text-slate-900 text-base mb-1.5">2. ヘッダー・背景設定</h4>
+          <ul class="list-disc list-inside space-y-1 text-slate-700">
+            <li>ヘッダー種類：<strong>「バナー」</strong>選択、背景画像にシアン系デジタルグリッド画像配置。</li>
+            <li>セクション背景：<strong>「標準（白背景）」</strong>選択、清潔感・視認性確保。</li>
+          </ul>
+        </div>
+
+        <!-- ステップ3 -->
+        <div>
+          <h4 class="font-bold text-slate-900 text-base mb-1.5">3. 教科ページ構成・追加運用法</h4>
+          <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+            <li>右メニュー<strong>「ページ」</strong>内「国語」「算数」「理科」「社会」「体育」「他教科・共通」作成。</li>
+            <li>新規ツール追加時：既存カード<strong>「複製」</strong>、名称・URL変更完了。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-200 px-6 py-4 bg-slate-50 flex justify-end">
+        <button onclick="toggleGuideModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2 rounded-xl transition">
+          確認完了
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- アプリデータ・制御スクリプト -->
+  <script>
+    // 教科別ページデータ（ひらがな不使用・自然表現＆各教科ツール未登録状態）
+    const pageData = {
+      home: {
+        title: '学習デジタルライブラリ',
+        subtitle: '使用アプリ・教科選択',
+        heading: '基本 Googleアプリ',
+        tools: [
+          { title: 'クラスルーム', desc: '課題・連絡確認', icon: 'fa-solid fa-chalkboard-user', color: 'from-emerald-500 to-teal-600', url: 'https://classroom.google.com' },
+          { title: 'スライド', desc: '発表資料作成', icon: 'fa-solid fa-display', color: 'from-amber-400 to-orange-500', url: 'https://docs.google.com/presentation' },
+          { title: 'ドキュメント', desc: '作文・文書作成', icon: 'fa-solid fa-file-lines', color: 'from-sky-400 to-blue-600', url: 'https://docs.google.com/document' },
+          { title: 'スプレッドシート', desc: '表・グラフ作成', icon: 'fa-solid fa-table-cells', color: 'from-green-500 to-emerald-600', url: 'https://docs.google.com/spreadsheets' },
+          { title: 'Google フォーム', desc: '調査・小テスト', icon: 'fa-solid fa-list-check', color: 'from-purple-500 to-indigo-600', url: 'https://docs.google.com/forms' },
+          { title: 'Google ドライブ', desc: 'データ保存・共有', icon: 'fa-brands fa-google-drive', color: 'from-blue-500 to-indigo-600', url: 'https://drive.google.com' }
+        ]
+      },
+      kokugo: {
+        title: '国語ツール',
+        subtitle: '国語学習アプリ一覧',
+        heading: '国語ツール一覧',
+        tools: [
+          { title: '３分学習', desc: 'Googleスライド教材', icon: 'fa-solid fa-display', color: 'from-amber-400 to-orange-500', url: 'https://docs.google.com/presentation/d/1oA3Nq5xH8HGczyupX0fIA0DnR-kHz4eKELKjmK74UCI/edit?slide=id.p#slide=id.p' },
+          { title: '国語ワークシート提出', desc: 'スプレッドシート提出', icon: 'fa-solid fa-table-cells', color: 'from-emerald-500 to-teal-600', url: 'https://docs.google.com/spreadsheets/d/1Jnva4SQDf2FoKlUQNgOp6uxiUO_MOBkSiT1yLt_3n2E/edit' },
+          { title: '感想共有アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-comments', color: 'from-rose-500 to-pink-600', url: 'https://rensyu-romaji.my.canva.site/dahc-40htu' },
+          { title: '意見文道場', desc: 'Web学習アプリ', icon: 'fa-solid fa-pen-nib', color: 'from-sky-500 to-indigo-600', url: 'https://nakamurah01.github.io/Opinion_statement_training/' }
+        ]
+      },
+      sansu: {
+        title: '算数ツール',
+        subtitle: '算数学習アプリ一覧',
+        heading: '算数ツール一覧',
+        tools: [
+          { title: '３分学習', desc: 'Web学習アプリ', icon: 'fa-solid fa-calculator', color: 'from-sky-400 to-blue-600', url: 'https://rensyu-romaji.my.canva.site/c14p4341gzz6xv4r' }
+        ]
+      },
+      rika: {
+        title: '理科ツール',
+        subtitle: '理科学習アプリ一覧',
+        heading: '理科ツール一覧',
+        tools: []
+      },
+      shakai: {
+        title: '社会ツール',
+        subtitle: '社会学習アプリ一覧',
+        heading: '社会ツール一覧',
+        tools: [
+          { title: '社会ワークシート提出', desc: 'スプレッドシート提出', icon: 'fa-solid fa-table-cells', color: 'from-amber-500 to-orange-600', url: 'https://docs.google.com/spreadsheets/d/1RdqbWwnoVkWmqyRwFFCMZAGeT1SbUyQvc0se7NoWB7c/edit?gid=0#gid=0' }
+        ]
+      },
+      taiiku: {
+        title: '体育ツール',
+        subtitle: '体育学習アプリ・領域別一覧',
+        heading: '体育共通ツール一覧',
+        tools: [
+          { title: '体育振り返りアプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-clipboard-check', color: 'from-orange-500 to-amber-600', url: 'https://rensyu-romaji.my.canva.site/2026taiiku' }
+        ]
+      },
+      taiiku_karada: {
+        title: '体育：体つくり運動',
+        subtitle: '体つくり運動学習アプリ一覧',
+        heading: '体つくり運動ツール一覧',
+        tools: [
+          { title: 'なわとびアドベンチャー', desc: 'Web学習アプリ', icon: 'fa-solid fa-bolt', color: 'from-emerald-500 to-teal-600', url: 'https://nakamurah01.github.io/jump_rope_adventure/' }
+        ]
+      },
+      taiiku_kikai: {
+        title: '体育：器械運動',
+        subtitle: '器械運動学習アプリ一覧',
+        heading: '器械運動ツール一覧',
+        tools: [
+          { title: 'マット運動アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-person-falling', color: 'from-orange-500 to-amber-600', url: 'https://codetoapp-6773.ai.studio/' },
+          { title: '跳び箱運動アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-medal', color: 'from-rose-500 to-pink-600', url: 'https://service-819256422223.asia-south1.run.app/' },
+          { title: '跳び箱運動チェックポイント', desc: 'Googleスライド資料', icon: 'fa-solid fa-list-check', color: 'from-amber-400 to-orange-500', url: 'https://docs.google.com/presentation/d/1xmB87bTJE_54Lbp4ZdlxhaMYDdx6JL8flI5NiEOO_rw/edit?usp=drive_link' },
+          { title: '跳び箱運動低学年サポートカード', desc: 'Googleスライド資料', icon: 'fa-solid fa-display', color: 'from-sky-400 to-blue-600', url: 'https://docs.google.com/presentation/d/1CG4rbl2voHsQcFIYR8x6tLhm8WIv6nG33yW2G-r-CUU/edit?usp=drive_link' },
+          { title: '跳び箱運動中学年サポートカード', desc: 'Googleスライド資料', icon: 'fa-solid fa-display', color: 'from-emerald-500 to-teal-600', url: 'https://docs.google.com/presentation/d/1TzFCDmo0guOzFZSrhiqSu1d8XJoMW9lS05_fn0aHxdU/edit?usp=drive_link' },
+          { title: '跳び箱運動高学年サポートカード', desc: 'Googleスライド資料', icon: 'fa-solid fa-display', color: 'from-indigo-500 to-purple-600', url: 'https://docs.google.com/presentation/d/1oBKMfzb9FOf5xGU-jnt-mvEagMKc_mIla6svrRggT18/edit?usp=drive_link' }
+        ]
+      },
+      taiiku_rikujo: {
+        title: '体育：陸上運動',
+        subtitle: '陸上運動学習アプリ一覧',
+        heading: '陸上運動ツール一覧',
+        tools: []
+      },
+      taiiku_ball: {
+        title: '体育：ボール運動',
+        subtitle: 'ボール運動学習アプリ一覧',
+        heading: 'ボール運動ツール一覧',
+        tools: [
+          { title: 'バスケットボール作戦＆分析アプリ', desc: 'Web学習アプリ', icon: 'fa-solid fa-basketball', color: 'from-orange-500 to-rose-600', url: 'https://nakamurah01.github.io/basketball-strategyboard/' }
+        ]
+      },
+      other: {
+        title: '他教科・共通ツール',
+        subtitle: '他教科・共通学習アプリ一覧',
+        heading: '他教科・共通ツール一覧',
+        tools: [
+          { title: '総合：福祉ワークシート', desc: 'クラスルーム課題', icon: 'fa-solid fa-hand-holding-heart', color: 'from-purple-500 to-indigo-600', url: 'https://classroom.google.com/c/ODU4Mzc5ODE1NDEy/a/ODk0MDA4ODk1MTUx/details' }
+        ]
+      }
+    };
+
+    // カードHTML生成
+    function createCardHTML(tool) {
+      return `
+        <button onclick="openTool('${tool.title}', '${tool.url}')" 
+          class="tool-card rounded-2xl p-4 flex flex-col items-center text-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${tool.color} text-white flex items-center justify-center text-2xl shadow-md mb-3">
+            <i class="${tool.icon}"></i>
+          </div>
+          <h4 class="font-bold text-slate-800 text-sm sm:text-base leading-snug mb-1 tracking-wide">${tool.title}</h4>
+          ${tool.desc ? `<p class="text-xs text-slate-500">${tool.desc}</p>` : ''}
+        </button>
+      `;
+    }
+
+    // 教科ページ切替処理
+    function switchPage(pageKey) {
+      const data = pageData[pageKey];
+      if (!data) return;
+
+      // ヘッダー・見出更新
+      document.getElementById('pageTitle').textContent = data.title;
+      document.getElementById('pageSubtitle').textContent = data.subtitle;
+      document.getElementById('gridHeading').textContent = data.heading;
+
+      // ホーム画面時のみ「教科一覧」表示
+      const subjectLinks = document.getElementById('subjectLinksSection');
+      if (pageKey === 'home') {
+        subjectLinks.classList.remove('hidden');
+      } else {
+        subjectLinks.classList.add('hidden');
+      }
+
+      // 体育または体育サブページ時のみ「体育領域別ページ」表示
+      const taiikuSub = document.getElementById('taiikuSubSection');
+      const backToTaiikuBtn = document.getElementById('backToTaiikuBtn');
+      const isTaiikuGroup = pageKey === 'taiiku' || pageKey.startsWith('taiiku_');
+      if (isTaiikuGroup) {
+        taiikuSub.classList.remove('hidden');
+        if (pageKey.startsWith('taiiku_')) {
+          backToTaiikuBtn.classList.remove('hidden');
+        } else {
+          backToTaiikuBtn.classList.add('hidden');
+        }
+      } else {
+        taiikuSub.classList.add('hidden');
+      }
+
+      // 体育サブページボタンのアクティブ状態更新
+      document.querySelectorAll('.taiiku-sub-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-orange-500', 'bg-orange-50/50');
+      });
+      if (pageKey.startsWith('taiiku_')) {
+        const activeSub = document.getElementById(`sub-${pageKey}`);
+        if (activeSub) {
+          activeSub.classList.add('ring-2', 'ring-orange-500', 'bg-orange-50/50');
+        }
+      }
+
+      // カード一覧描画（未登録時は待機カード表示）
+      const gridEl = document.getElementById('toolGrid');
+      if (data.tools.length === 0) {
+        gridEl.innerHTML = `
+          <div class="col-span-full bg-white/80 border-2 border-dashed border-slate-300 rounded-2xl p-10 text-center">
+            <div class="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-sky-600 flex items-center justify-center text-xl mx-auto mb-3">
+              <i class="fa-solid fa-folder-plus"></i>
+            </div>
+            <p class="font-bold text-slate-700 text-base tracking-wider">ツール未登録</p>
+            <p class="text-xs text-slate-500 mt-1">指定ツール順次追加予定</p>
+          </div>
+        `;
+      } else {
+        gridEl.innerHTML = data.tools.map(createCardHTML).join('');
+      }
+      // PCナビゲーション更新（体育サブページ選択時は「体育」タブをアクティブ維持）
+      const navTargetKey = pageKey.startsWith('taiiku_') ? 'taiiku' : pageKey;
+      document.querySelectorAll('.page-tab').forEach(btn => {
+        btn.className = 'page-tab px-3 py-1.5 rounded-md font-medium text-slate-600 hover:text-slate-900 transition';
+      });
+      const activeNav = document.getElementById(`nav-${navTargetKey}`);
+      if (activeNav) {
+        activeNav.className = 'page-tab px-3 py-1.5 rounded-md font-bold bg-sky-600 text-white shadow-sm transition';
+      }
+
+      // モバイルナビゲーション更新
+      document.querySelectorAll('.page-tab-mob').forEach(btn => {
+        btn.className = 'page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200';
+      });
+      const activeMob = document.getElementById(`mob-${navTargetKey}`);
+      if (activeMob) {
+        activeMob.className = 'page-tab-mob shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white';
+      }
+    }
+
+    // ツール起動トースト通知＆別タブ起動
+    let toastTimer;
+    function openTool(title, url) {
+      if (url && url !== '#') {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+      const toast = document.getElementById('toast');
+      document.getElementById('toastTitle').textContent = `「${title}」起動`;
+      document.getElementById('toastDesc').textContent = `遷移先URL: ${url}`;
+
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    // 作成ガイドモーダル開閉
+    function toggleGuideModal() {
+      const modal = document.getElementById('guideModal');
+      modal.classList.toggle('hidden');
+    }
+
+    // 初期描画
+    window.addEventListener('DOMContentLoaded', () => {
+      switchPage('home');
+    });
+  </script>
+</body>
+</html>
